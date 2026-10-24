@@ -1,4 +1,4 @@
-// DashboardView.jsx - Pixel-accurate recreation of reference design
+// DashboardView.jsx - Pixel-accurate recreation of reference design with fully working buttons & tasks
 
 import React, { useState } from "react";
 import { useApp } from "../../context/AppContext";
@@ -27,11 +27,11 @@ import {
   TrendingUp,
   Plus,
   Send,
-  Eye,
   Check,
   CheckCircle2,
   Sliders,
   Compass,
+  X,
 } from "lucide-react";
 import { AegisDeltaLogo } from "../../components/Navigation";
 
@@ -145,60 +145,61 @@ function AscendingBars() {
   );
 }
 
-// Mini Calendar (matches November 2024 from reference image)
+// Dynamic Interactive Mini Calendar
 function MiniCalendar() {
-  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  // November 2024 starts on Friday (index 4). Oct 30, Oct 31 dim prefix
-  const calendarCells = [
-    { day: 30, dim: true },
-    { day: 31, dim: true },
-    { day: 1 },
-    { day: 2 },
-    { day: 3 },
-    { day: 4 },
-    { day: 5 },
-    { day: 6 },
-    { day: 7 },
-    { day: 8 },
-    { day: 9 },
-    { day: 10 },
-    { day: 11 },
-    { day: 12 },
-    { day: 13 },
-    { day: 14, active: true },
-    { day: 15 },
-    { day: 16 },
-    { day: 17 },
-    { day: 18 },
-    { day: 19 },
-    { day: 20 },
-    { day: 21 },
-    { day: 22 },
-    { day: 23 },
-    { day: 24 },
-    { day: 25 },
-    { day: 26 },
-    { day: 27 },
-    { day: 28 },
-    { day: 29 },
-    { day: 30 },
-  ];
+  const daysOfWeek = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  // Default to November 2024 per reference mockup
+  const [currentDate, setCurrentDate] = useState(new Date(2024, 10, 1));
+
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+  const monthName = currentDate.toLocaleDateString("en-US", { month: "long" });
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+  // Offset where Monday is index 0
+  const offset = firstDay === 0 ? 6 : firstDay - 1;
+
+  const cells = [];
+  // Previous month trailing days
+  for (let i = offset - 1; i >= 0; i--) {
+    cells.push({ day: daysInPrevMonth - i, dim: true });
+  }
+  // Current month days
+  for (let d = 1; d <= daysInMonth; d++) {
+    const isNov14 = year === 2024 && month === 10 && d === 14;
+    cells.push({ day: d, active: isNov14 });
+  }
+
+  const handlePrevMonth = () => {
+    setCurrentDate(new Date(year, month - 1, 1));
+  };
+
+  const handleNextMonth = () => {
+    setCurrentDate(new Date(year, month + 1, 1));
+  };
 
   return (
     <div className="db-card db-card-calendar">
       <div className="db-calendar-header">
-        <span className="db-calendar-title">November 2024</span>
+        <span className="db-calendar-title">{monthName} {year}</span>
         <div className="db-calendar-arrows">
-          <button className="cal-nav-btn" aria-label="Previous month"><ChevronLeft size={13} /></button>
-          <button className="cal-nav-btn" aria-label="Next month"><ChevronRight size={13} /></button>
+          <button className="cal-nav-btn" onClick={handlePrevMonth} aria-label="Previous month">
+            <ChevronLeft size={13} />
+          </button>
+          <button className="cal-nav-btn" onClick={handleNextMonth} aria-label="Next month">
+            <ChevronRight size={13} />
+          </button>
         </div>
       </div>
 
       <div className="db-calendar-grid">
-        {days.map((d) => (
+        {daysOfWeek.map((d) => (
           <div key={d} className="db-calendar-dayname">{d}</div>
         ))}
-        {calendarCells.map((cell, idx) => (
+        {cells.slice(0, 35).map((cell, idx) => (
           <div
             key={idx}
             className={`db-calendar-cell ${cell.dim ? "dim" : ""} ${cell.active ? "active" : ""}`}
@@ -219,14 +220,12 @@ export default function DashboardView() {
     ctfs = [],
     goals = { daily: [], weekly: [] },
     streak = { currentDays: 3, longestDays: 12 },
-    xp = { academicXP: 0, cyberXP: 0, totalXP: 0 },
-    studySessions = [],
     setActiveView,
     setIsStudyModalOpen,
     setIsCopilotOpen,
+    showToast,
   } = useApp();
 
-  const metrics = calculateUniversityMetrics(subjects, false, OFFICIAL_DIVISOR);
   const completedCTFs = ctfs.filter((c) => c.solved).length;
   const activeGoalsCount = [...(goals.daily || []), ...(goals.weekly || [])].filter((g) => !g.completed).length;
 
@@ -249,14 +248,48 @@ export default function DashboardView() {
     { name: "Scripting & Automation", level: 2, pct: 40 },
   ];
 
-  // Upcoming Tasks
-  const upcomingTasks = [
-    { title: "Finish OS lab report",      due: "Today • Academic",       priority: "High",   prioColor: "#ef4444" },
-    { title: "Study for Networks exam",   due: "Tomorrow • Academic",    priority: "High",   prioColor: "#ef4444" },
-    { title: "Finish TryHackMe room",     due: "Nov 16 • Cybersecurity", priority: "Medium", prioColor: "#f59e0b" },
-    { title: "Update CV & LinkedIn",      due: "Nov 18 • Career",        priority: "Medium", prioColor: "#f59e0b" },
-    { title: "Review CTF writeups",       due: "Nov 20 • CTFs",          priority: "Low",    prioColor: "#10b981" },
-  ];
+  // Stateful interactive Upcoming Tasks
+  const [tasks, setTasks] = useState([
+    { id: 1, title: "Finish OS lab report",      due: "Today • Academic",       priority: "High",   prioColor: "#ef4444", completed: false },
+    { id: 2, title: "Study for Networks exam",   due: "Tomorrow • Academic",    priority: "High",   prioColor: "#ef4444", completed: false },
+    { id: 3, title: "Finish TryHackMe room",     due: "Nov 16 • Cybersecurity", priority: "Medium", prioColor: "#f59e0b", completed: false },
+    { id: 4, title: "Update CV & LinkedIn",      due: "Nov 18 • Career",        priority: "Medium", prioColor: "#f59e0b", completed: false },
+    { id: 5, title: "Review CTF writeups",       due: "Nov 20 • CTFs",          priority: "Low",    prioColor: "#10b981", completed: false },
+  ]);
+
+  const [isAddingTask, setIsAddingTask] = useState(false);
+  const [newTaskTitle, setNewTaskTitle] = useState("");
+  const [newTaskCategory, setNewTaskCategory] = useState("Academic");
+
+  const toggleTask = (id) => {
+    setTasks(prev => prev.map(t => {
+      if (t.id === id) {
+        const nextState = !t.completed;
+        if (showToast) {
+          showToast(nextState ? `Completed: ${t.title}` : `Reopened: ${t.title}`, "info");
+        }
+        return { ...t, completed: nextState };
+      }
+      return t;
+    }));
+  };
+
+  const handleCreateTask = (e) => {
+    e.preventDefault();
+    if (!newTaskTitle.trim()) return;
+    const newTask = {
+      id: Date.now(),
+      title: newTaskTitle.trim(),
+      due: `Today • ${newTaskCategory}`,
+      priority: "Medium",
+      prioColor: "#f59e0b",
+      completed: false,
+    };
+    setTasks(prev => [newTask, ...prev]);
+    setNewTaskTitle("");
+    setIsAddingTask(false);
+    if (showToast) showToast("Task created successfully", "success");
+  };
 
   // Recent Activity
   const recentActivity = [
@@ -323,21 +356,36 @@ export default function DashboardView() {
             <p className="db-hero-subtitle">Better habits. Stronger skills. Bigger goals.</p>
 
             <div className="db-hero-chips">
-              <div className="db-chip">
+              <div
+                className="db-chip"
+                onClick={() => setActiveView("cyber")}
+                style={{ cursor: "pointer" }}
+                title="View Cybersecurity progress"
+              >
                 <span className="db-chip-dot green" />
                 <span>Cyber progress</span>
                 <ArrowRight size={11} className="db-chip-arrow" />
                 <span className="db-chip-val cyan">Keep going</span>
               </div>
 
-              <div className="db-chip">
+              <div
+                className="db-chip"
+                onClick={() => setActiveView("university")}
+                style={{ cursor: "pointer" }}
+                title="View Academic exams"
+              >
                 <span className="db-chip-dot purple" />
                 <span>Next exam</span>
                 <ArrowRight size={11} className="db-chip-arrow" />
                 <span className="db-chip-val purple">12 days</span>
               </div>
 
-              <div className="db-chip">
+              <div
+                className="db-chip"
+                onClick={() => setIsStudyModalOpen(true)}
+                style={{ cursor: "pointer" }}
+                title="Log / Start Study Session"
+              >
                 <Clock size={13} className="db-chip-icon" />
                 <span>Study time today</span>
                 <ArrowRight size={11} className="db-chip-arrow" />
@@ -464,7 +512,7 @@ export default function DashboardView() {
           </div>
         </div>
 
-        {/* Card 5: Mini Calendar */}
+        {/* Card 5: Dynamic Calendar */}
         <MiniCalendar />
       </div>
 
@@ -530,17 +578,70 @@ export default function DashboardView() {
             <span className="db-card-title">
               <CheckCircle2 size={15} className="title-icon blue" /> Upcoming Tasks
             </span>
-            <button className="db-add-task-btn" aria-label="Add task">
+            <button
+              className="db-add-task-btn"
+              aria-label="Add task"
+              onClick={() => setIsAddingTask(prev => !prev)}
+              title="Add a new task"
+            >
               <Plus size={14} />
             </button>
           </div>
 
+          {/* Add task inline form */}
+          {isAddingTask && (
+            <form onSubmit={handleCreateTask} style={{ display: "flex", gap: "6px", marginBottom: "10px" }}>
+              <input
+                type="text"
+                placeholder="New task title..."
+                value={newTaskTitle}
+                onChange={(e) => setNewTaskTitle(e.target.value)}
+                className="input-field"
+                style={{ height: "30px", fontSize: "0.75rem", padding: "4px 8px" }}
+                autoFocus
+              />
+              <select
+                value={newTaskCategory}
+                onChange={(e) => setNewTaskCategory(e.target.value)}
+                className="input-field"
+                style={{ width: "90px", height: "30px", fontSize: "0.7rem", padding: "2px" }}
+              >
+                <option value="Academic">Academic</option>
+                <option value="Cyber">Cyber</option>
+                <option value="Career">Career</option>
+                <option value="CTFs">CTFs</option>
+              </select>
+              <button type="submit" className="btn btn-primary" style={{ padding: "0 10px", height: "30px", fontSize: "0.75rem" }}>
+                Add
+              </button>
+            </form>
+          )}
+
           <div className="db-tasks-list">
-            {upcomingTasks.map((task, i) => (
-              <div key={i} className="db-task-item">
-                <div className="task-radio-circle" />
+            {tasks.map((task) => (
+              <div
+                key={task.id}
+                className="db-task-item"
+                style={{ opacity: task.completed ? 0.5 : 1, transition: "opacity 0.2s" }}
+              >
+                <div
+                  className="task-radio-circle"
+                  onClick={() => toggleTask(task.id)}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    background: task.completed ? "rgba(16, 185, 129, 0.2)" : "transparent",
+                    borderColor: task.completed ? "#10b981" : "#475569",
+                  }}
+                  title={task.completed ? "Mark incomplete" : "Mark completed"}
+                >
+                  {task.completed && <Check size={10} color="#10b981" strokeWidth={3} />}
+                </div>
                 <div className="task-info">
-                  <span className="task-title">{task.title}</span>
+                  <span className="task-title" style={{ textDecoration: task.completed ? "line-through" : "none" }}>
+                    {task.title}
+                  </span>
                   <span className="task-meta">{task.due}</span>
                 </div>
                 <span
@@ -567,7 +668,7 @@ export default function DashboardView() {
             <span className="db-card-title">
               <Zap size={15} className="title-icon amber" /> Recent Activity
             </span>
-            <button className="db-viewall-link">
+            <button className="db-viewall-link" onClick={() => setActiveView("timetable")}>
               View all <ArrowRight size={11} />
             </button>
           </div>
@@ -703,7 +804,7 @@ export default function DashboardView() {
           <input
             className="chat-pill-input"
             type="text"
-            placeholder="Ask Aegis Coach anything..."
+            placeholder="Ask Aegis Coach anything... (Ctrl Enter)"
             readOnly
           />
           <kbd className="chat-pill-kbd">Ctrl Enter</kbd>

@@ -1,6 +1,6 @@
-// App.jsx - Main Application Shell with sidebar layout
+// App.jsx - Main Application Shell with sidebar layout & global shortcuts
 
-import React from "react";
+import React, { useEffect } from "react";
 import { AppProvider, useApp } from "./context/AppContext";
 import Navigation, { TopBar } from "./components/Navigation";
 import AudioPlayer from "./components/AudioPlayer";
@@ -16,6 +16,32 @@ import CyberProgressionView from "./modules/Cybersecurity/CyberProgressionView";
 import WorkspaceView from "./modules/Workspace/WorkspaceView";
 import GoalsView from "./modules/Goals/GoalsView";
 import CareerView from "./modules/Career/CareerView";
+import CTFsView from "./modules/CTFs/CTFsView";
+import ProjectsView from "./modules/Projects/ProjectsView";
+import SettingsView from "./modules/Settings/SettingsView";
+
+function GlobalKeyListeners() {
+  const { setIsSearchOpen, setIsCopilotOpen } = useApp();
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Ctrl+K or Cmd+K: Open Global Search
+      if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
+        e.preventDefault();
+        setIsSearchOpen(true);
+      }
+      // Ctrl+Enter or Cmd+Enter: Toggle Aegis Coach Chat
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        setIsCopilotOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [setIsSearchOpen, setIsCopilotOpen]);
+
+  return null;
+}
 
 function MainContent() {
   const { activeView } = useApp();
@@ -29,10 +55,9 @@ function MainContent() {
       {activeView === "workspace"   && <WorkspaceView />}
       {activeView === "goals"       && <GoalsView />}
       {activeView === "career"      && <CareerView />}
-      {/* Placeholder views for new nav items */}
-      {(activeView === "ctfs" || activeView === "projects" || activeView === "settings") && (
-        <CyberProgressionView />
-      )}
+      {activeView === "ctfs"        && <CTFsView />}
+      {activeView === "projects"    && <ProjectsView />}
+      {activeView === "settings"    && <SettingsView />}
     </main>
   );
 }
@@ -40,6 +65,7 @@ function MainContent() {
 export default function App() {
   return (
     <AppProvider>
+      <GlobalKeyListeners />
       <div className="app-layout">
         {/* Left Sidebar */}
         <Navigation />
@@ -50,7 +76,7 @@ export default function App() {
           <MainContent />
         </div>
 
-        {/* Overlays & floating widgets */}
+        {/* Overlays & widgets */}
         <AudioPlayer />
         <AIChatBot />
         <StudySessionModal />

@@ -1,6 +1,6 @@
-// Navigation.jsx - Left Sidebar & TopBar matching Aegis OS reference design
+// Navigation.jsx - Left Sidebar & TopBar matching Aegis OS mockup
 
-import React, { useRef } from "react";
+import React, { useState, useRef } from "react";
 import { useApp } from "../context/AppContext";
 import {
   Home,
@@ -16,10 +16,9 @@ import {
   Search,
   Bell,
   Moon,
-  Bot,
-  Download,
-  Upload,
-  RotateCcw,
+  Sun,
+  X,
+  Check,
 } from "lucide-react";
 
 export function AegisDeltaLogo({ size = 28, glow = true }) {
@@ -63,13 +62,7 @@ const NAV_ITEMS = [
 ];
 
 export default function Navigation() {
-  const {
-    activeView,
-    setActiveView,
-    importDataJson,
-  } = useApp();
-
-  const fileInputRef = useRef(null);
+  const { activeView, setActiveView } = useApp();
 
   return (
     <aside className="sidebar">
@@ -123,17 +116,6 @@ export default function Navigation() {
           </div>
         </div>
       </div>
-
-      {/* Hidden file input for import */}
-      <input
-        type="file"
-        ref={fileInputRef}
-        style={{ display: "none" }}
-        accept=".json"
-        onChange={(e) => {
-          if (e.target.files?.[0]) importDataJson(e.target.files[0]);
-        }}
-      />
     </aside>
   );
 }
@@ -142,14 +124,32 @@ export default function Navigation() {
 export function TopBar() {
   const {
     setIsSearchOpen,
-    setIsCopilotOpen,
-    isCopilotOpen,
-    exportDataJson,
-    importDataJson,
-    resetToFactoryDefaults,
+    setActiveView,
+    showToast,
   } = useApp();
 
-  const fileInputRef = useRef(null);
+  const [isThemeAlt, setIsThemeAlt] = useState(false);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(1);
+  const notifRef = useRef(null);
+
+  const notifications = [
+    { id: 1, title: "Next Exam Approaching", time: "12 days remaining", desc: "Networks & Protocols Midterm exam schedule posted." },
+    { id: 2, title: "Milestone Unlocked", time: "2 hours ago", desc: "Successfully completed picoCTF buffer overflow challenge." },
+    { id: 3, title: "Study Streak Active", time: "Today", desc: "3-day study streak maintained! Keep up the momentum." },
+  ];
+
+  const handleToggleTheme = () => {
+    setIsThemeAlt(prev => !prev);
+    if (showToast) {
+      showToast(!isThemeAlt ? "Theme accent: Cyan / Electric Blue" : "Theme accent: Deep Obsidian Cyber", "info");
+    }
+  };
+
+  const handleMarkAllRead = () => {
+    setUnreadCount(0);
+    if (showToast) showToast("All notifications marked as read", "success");
+  };
 
   return (
     <header className="topbar">
@@ -163,39 +163,77 @@ export function TopBar() {
       {/* Actions & Profile */}
       <div className="topbar-actions">
         {/* Dark mode button */}
-        <button className="topbar-icon-btn" title="Toggle theme">
-          <Moon size={17} />
-        </button>
-
-        {/* Notification bell with badge */}
-        <button className="topbar-icon-btn topbar-bell-btn" title="Notifications">
-          <Bell size={17} />
-          <span className="topbar-notification-badge">1</span>
-        </button>
-
-        {/* AI Copilot shortcut */}
         <button
-          className={`topbar-icon-btn ${isCopilotOpen ? "active" : ""}`}
-          onClick={() => setIsCopilotOpen((prev) => !prev)}
-          title="Open Aegis Coach"
-          style={{ color: isCopilotOpen ? "#00f2fe" : undefined }}
+          className="topbar-icon-btn"
+          title="Toggle Theme Accent"
+          onClick={handleToggleTheme}
         >
-          <Bot size={17} />
+          {isThemeAlt ? <Sun size={17} color="#fbbf24" /> : <Moon size={17} />}
         </button>
 
-        {/* Data tools */}
-        <button className="topbar-icon-btn" title="Export backup" onClick={exportDataJson}>
-          <Download size={15} />
-        </button>
-        <button className="topbar-icon-btn" title="Import backup" onClick={() => fileInputRef.current?.click()}>
-          <Upload size={15} />
-        </button>
-        <button className="topbar-icon-btn" title="Reset to defaults" onClick={resetToFactoryDefaults} style={{ color: "#f43f5e" }}>
-          <RotateCcw size={15} />
-        </button>
+        {/* Notification bell with popover */}
+        <div style={{ position: "relative" }} ref={notifRef}>
+          <button
+            className="topbar-icon-btn topbar-bell-btn"
+            title="Notifications"
+            onClick={() => setIsNotifOpen(prev => !prev)}
+          >
+            <Bell size={17} />
+            {unreadCount > 0 && (
+              <span className="topbar-notification-badge">{unreadCount}</span>
+            )}
+          </button>
+
+          {isNotifOpen && (
+            <div
+              style={{
+                position: "absolute",
+                top: "44px",
+                right: "0",
+                width: "320px",
+                background: "rgba(11, 17, 30, 0.95)",
+                backdropFilter: "blur(20px)",
+                border: "1px solid rgba(255, 255, 255, 0.1)",
+                borderRadius: "14px",
+                padding: "12px",
+                boxShadow: "0 12px 40px rgba(0, 0, 0, 0.6)",
+                zIndex: 100,
+              }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", borderBottom: "1px solid rgba(255,255,255,0.06)", paddingBottom: "8px" }}>
+                <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#fff" }}>Notifications</span>
+                {unreadCount > 0 && (
+                  <button
+                    onClick={handleMarkAllRead}
+                    style={{ fontSize: "0.68rem", color: "#38bdf8", background: "transparent", border: "none", cursor: "pointer" }}
+                  >
+                    Mark read
+                  </button>
+                )}
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                {notifications.map(n => (
+                  <div key={n.id} style={{ padding: "8px", background: "rgba(255,255,255,0.03)", borderRadius: "8px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.74rem", fontWeight: 600, color: "#f1f5f9" }}>
+                      <span>{n.title}</span>
+                      <span style={{ fontSize: "0.64rem", color: "var(--text-dim)" }}>{n.time}</span>
+                    </div>
+                    <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", margin: "4px 0 0", lineHeight: 1.35 }}>
+                      {n.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* User Profile Pill */}
-        <div className="topbar-user">
+        <div
+          className="topbar-user"
+          onClick={() => setActiveView("settings")}
+          title="Open Profile & Settings"
+        >
           <div className="topbar-avatar">A</div>
           <div className="topbar-user-info">
             <span className="topbar-username">Ayariamen</span>
@@ -203,16 +241,6 @@ export function TopBar() {
           </div>
         </div>
       </div>
-
-      <input
-        type="file"
-        ref={fileInputRef}
-        style={{ display: "none" }}
-        accept=".json"
-        onChange={(e) => {
-          if (e.target.files?.[0]) importDataJson(e.target.files[0]);
-        }}
-      />
     </header>
   );
 }
