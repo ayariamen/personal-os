@@ -98,39 +98,38 @@ export default function CyberProgressionView() {
       
       {/* Top Banner: Cyber Command & Binary Exploitation Spotlight */}
       <div className="glass-panel" style={{
-        padding: "24px 28px",
-        background: "linear-gradient(135deg, rgba(20, 16, 38, 0.95) 0%, rgba(35, 20, 65, 0.9) 100%)",
-        border: "1px solid rgba(168, 85, 247, 0.3)",
-        boxShadow: "0 10px 40px rgba(168, 85, 247, 0.15)",
+        padding: "20px 24px",
+        background: "var(--bg-surface)",
+        border: "1px solid var(--border-subtle)",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
         flexWrap: "wrap",
-        gap: "20px"
+        gap: "16px"
       }}>
         <div style={{ maxWidth: "700px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
             <div style={{
-              width: "36px",
-              height: "36px",
-              borderRadius: "10px",
-              background: "linear-gradient(135deg, #a855f7 0%, #ec4899 100%)",
+              width: "32px",
+              height: "32px",
+              borderRadius: "8px",
+              background: "rgba(168, 85, 247, 0.15)",
+              border: "1px solid rgba(168, 85, 247, 0.3)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#fff"
+              color: "var(--purple-special)"
             }}>
-              <Terminal size={20} />
+              <Terminal size={18} />
             </div>
-            <h1 style={{ fontSize: "1.5rem", fontWeight: 800, color: "#fff" }}>
-              Cybersecurity & Binary Exploitation Engine
+            <h1 style={{ fontSize: "1.3rem", fontWeight: 700, color: "#fff" }}>
+              Cybersecurity Progression
             </h1>
-            <span className="badge badge-special">Core Specialization ⭐</span>
+            <span className="badge badge-special">Binary Exploitation Track</span>
           </div>
 
-          <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", lineHeight: 1.6 }}>
-            Progressive mastery engineered alongside university. Specializing in low-level memory corruption, 
-            ELF binary analysis, and ROP exploitation so you graduate as an elite, market-ready offensive engineer.
+          <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
+            Systems security, binary analysis, exploit development, and competitive CTF record.
           </p>
         </div>
 
@@ -138,19 +137,19 @@ export default function CyberProgressionView() {
         <div style={{ display: "flex", gap: "10px" }}>
           <button
             onClick={() => setShowAddCtfModal(true)}
-            className="btn btn-cyber"
-            style={{ padding: "10px 18px" }}
+            className="btn btn-secondary"
+            style={{ padding: "8px 16px", borderColor: "rgba(168, 85, 247, 0.35)", color: "#c084fc" }}
           >
-            <Flag size={15} />
-            <span>+ Log Conquered CTF</span>
+            <Flag size={14} />
+            <span>+ Log CTF Record</span>
           </button>
           <button
             onClick={() => setIsStudyModalOpen(true)}
-            className="btn btn-secondary"
-            style={{ padding: "10px 18px" }}
+            className="btn btn-primary"
+            style={{ padding: "8px 16px" }}
           >
-            <Play size={15} />
-            <span>Cyber Focus Lab</span>
+            <Play size={14} />
+            <span>Focus Session</span>
           </button>
         </div>
       </div>
@@ -219,13 +218,13 @@ export default function CyberProgressionView() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "10px" }}>
             <div>
               <div style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)" }}>
-                CTFs Conquered
+                CTF Challenges Logged
               </div>
               <div style={{ display: "flex", alignItems: "baseline", gap: "8px", marginTop: "4px" }}>
                 <span className="mono" style={{ fontSize: "2rem", fontWeight: 800, color: "#00f2fe" }}>
                   {ctfs.length}
                 </span>
-                <span style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>Boxes / Challenges</span>
+                <span style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>Completed</span>
               </div>
             </div>
             <Flag size={24} color="#00f2fe" />
@@ -241,9 +240,9 @@ export default function CyberProgressionView() {
       {/* Tabs: Skill Tree vs CTF Log vs Club */}
       <div style={{ display: "flex", gap: "8px", borderBottom: "1px solid var(--border-subtle)", paddingBottom: "8px" }}>
         {[
-          { id: "skilltree", label: "🌳 Cybersecurity Skill Tree" },
-          { id: "ctfs", label: `🏁 CTF Challenge Log (${ctfs.length})` },
-          { id: "club", label: "🛡️ Cyber Club & Competitions" }
+          { id: "skilltree", label: "Skill Matrix & Roadmaps" },
+          { id: "ctfs", label: `Challenge Log (${ctfs.length})` },
+          { id: "club", label: "Competitions & Research" }
         ].map(tab => (
           <button
             key={tab.id}

@@ -8,23 +8,23 @@
   /* Background Palette */
   --bg-darkest: #070a12;
   --bg-primary: #0b0f19;
-  --bg-surface: rgba(17, 24, 39, 0.72);
-  --bg-surface-elevated: rgba(26, 36, 56, 0.75);
-  --bg-surface-hover: rgba(35, 48, 74, 0.85);
+  --bg-surface: rgba(13, 18, 30, 0.78);
+  --bg-surface-elevated: rgba(18, 25, 42, 0.85);
+  --bg-surface-hover: rgba(28, 38, 60, 0.85);
 
   /* Borders & Dividers */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-focus: rgba(0, 242, 254, 0.4);
-  --border-special: rgba(168, 85, 247, 0.35);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-focus: rgba(0, 242, 254, 0.35);
+  --border-special: rgba(168, 85, 247, 0.3);
 
   /* Brand & Accent Colors */
   --cyan-primary: #00f2fe;
-  --cyan-glow: rgba(0, 242, 254, 0.25);
+  --cyan-glow: rgba(0, 242, 254, 0.15);
   --blue-vibrant: #3b82f6;
   --emerald-academic: #10b981;
-  --emerald-glow: rgba(16, 185, 129, 0.25);
+  --emerald-glow: rgba(16, 185, 129, 0.15);
   --purple-special: #a855f7;
-  --purple-glow: rgba(168, 85, 247, 0.25);
+  --purple-glow: rgba(168, 85, 247, 0.15);
   --amber-warn: #f59e0b;
   --rose-crit: #f43f5e;
 
@@ -181,34 +181,36 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+  background: #00f2fe;
   color: #070a12;
-  box-shadow: 0 2px 14px rgba(0, 242, 254, 0.35);
+  box-shadow: 0 1px 4px rgba(0, 242, 254, 0.25);
 }
 .btn-primary:hover {
+  background: #38bdf8;
   transform: translateY(-1px);
-  box-shadow: 0 4px 20px rgba(0, 242, 254, 0.5);
+  box-shadow: 0 2px 8px rgba(0, 242, 254, 0.35);
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--text-main);
   border-color: var(--border-subtle);
 }
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
   color: #ffffff;
 }
 
 .btn-cyber {
-  background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
+  background: #9333ea;
   color: #ffffff;
-  box-shadow: 0 2px 14px rgba(139, 92, 246, 0.4);
+  box-shadow: 0 1px 4px rgba(147, 51, 234, 0.25);
 }
 .btn-cyber:hover {
+  background: #a855f7;
   transform: translateY(-1px);
-  box-shadow: 0 4px 22px rgba(139, 92, 246, 0.6);
+  box-shadow: 0 2px 8px rgba(147, 51, 234, 0.35);
 }
 
 .btn-danger {
@@ -316,3 +318,53 @@ body {
 .progress-rose {
   background: linear-gradient(90deg, #f43f5e, #fb7185);
 }
+
+/* AI Copilot Widget Styles */
+@keyframes pulseCyanGlow {
+  0%, 100% {
+    box-shadow: 0 0 16px rgba(0, 242, 254, 0.4), 0 0 32px rgba(168, 85, 247, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(0, 242, 254, 0.75), 0 0 45px rgba(168, 85, 247, 0.4);
+  }
+}
+
+@keyframes cyberFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+.copilot-launcher-pulse {
+  animation: pulseCyanGlow 3s infinite ease-in-out;
+}
+
+.chat-bubble-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.chat-bubble-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 242, 254, 0.25);
+  border-radius: 999px;
+}
+.chat-bubble-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 242, 254, 0.5);
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Offline fallback badge on assistant messages */
+.msg-offline-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.65rem;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-top: 8px;
+}
+

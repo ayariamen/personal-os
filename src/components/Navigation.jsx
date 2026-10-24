@@ -16,7 +16,8 @@ import {
   Download, 
   Upload, 
   RotateCcw,
-  Sparkles
+  Sparkles,
+  Bot
 } from "lucide-react";
 import { calculateLevelFromXP, getCyberRankTitle } from "../utils/xpEngine";
 
@@ -28,6 +29,8 @@ export default function Navigation() {
     xp, 
     setIsStudyModalOpen, 
     setIsSearchOpen,
+    isCopilotOpen,
+    setIsCopilotOpen,
     exportDataJson,
     importDataJson,
     resetToFactoryDefaults
@@ -179,6 +182,24 @@ export default function Navigation() {
 
       {/* Right Actions: Study Trigger, Streak, Time & Backup */}
       <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        {/* AI Copilot Quick Launcher */}
+        <button
+          onClick={() => setIsCopilotOpen(prev => !prev)}
+          className="btn"
+          title="Toggle AI Copilot (Ctrl+J)"
+          style={{
+            padding: "6px 12px",
+            fontSize: "0.82rem",
+            background: isCopilotOpen ? "rgba(0, 242, 254, 0.2)" : "rgba(255, 255, 255, 0.06)",
+            border: isCopilotOpen ? "1px solid rgba(0, 242, 254, 0.5)" : "1px solid var(--border-subtle)",
+            color: isCopilotOpen ? "var(--cyan-primary)" : "var(--text-main)",
+            gap: "6px"
+          }}
+        >
+          <Bot size={14} color="var(--cyan-primary)" />
+          <span>COPILOT</span>
+        </button>
+
         {/* Interactive Study Session Trigger */}
         <button 
           onClick={() => setIsStudyModalOpen(true)}

@@ -1,7 +1,8 @@
 // calculations.js - Core academic, priority, and simulation algorithms
 
 export const OFFICIAL_DIVISOR = 15.5;
-export const TARGET_GRADE = 15.0;
+export const DEFAULT_ACADEMIC_TARGET = 10.0;
+export const TARGET_GRADE = DEFAULT_ACADEMIC_TARGET;
 
 /**
  * Calculates confirmed and projected grades for a single subject.
@@ -101,19 +102,15 @@ export function calculateUniversityMetrics(subjects, useHypothetical = false, di
 
   const projectedAverage = Number((totalProjectedWeightedPoints / divisor).toFixed(2));
   const currentConfirmedAverage = Number((totalConfirmedWeightedPoints / divisor).toFixed(2));
-  const gapToTarget = Number((TARGET_GRADE - projectedAverage).toFixed(2));
-  const progressPercent = Math.min(100, Math.max(0, Number(((projectedAverage / TARGET_GRADE) * 100).toFixed(1))));
 
   return {
     projectedAverage,
     currentConfirmedAverage,
-    target: TARGET_GRADE,
     divisor,
-    gapToTarget,
-    progressPercent,
+    totalProjectedWeightedPoints: Number(totalProjectedWeightedPoints.toFixed(2)),
+    totalConfirmedWeightedPoints: Number(totalConfirmedWeightedPoints.toFixed(2)),
     totalSumOfCoefficients,
-    subjectResults,
-    isTargetAchieved: projectedAverage >= TARGET_GRADE
+    subjectResults
   };
 }
 
@@ -160,7 +157,7 @@ export function calculateRequiredMark(subject, target = TARGET_GRADE) {
 
 /**
  * Calculates what the remaining assessments across the university need to average
- * to hit 15.00/20 overall.
+ * to hit the target grade overall.
  */
 export function calculateGlobalRequiredAverage(subjects, target = TARGET_GRADE, divisor = OFFICIAL_DIVISOR) {
   const targetTotalPoints = target * divisor; // e.g. 15 * 15.5 = 232.5 points
@@ -251,18 +248,17 @@ export function computeStudyPriorities(subjects, timetableSlots) {
       reasons.push(`High academic coefficient (${subject.coefficient}x)`);
     }
 
-    // Factor 3: Target Gap (< 15/20)
+    // Factor 3: Grade status & pending assessments
     const subjectMetrics = calculateSubjectGrade(subject, false);
     const hasAnyGrade = subjectMetrics.hasCC || subjectMetrics.hasExam || subjectMetrics.hasDs1 || subjectMetrics.hasDs2;
     if (hasAnyGrade) {
-      if (subjectMetrics.projected < TARGET_GRADE) {
-        const gap = TARGET_GRADE - subjectMetrics.projected;
-        score += gap * 15;
-        reasons.push(`Projected at ${subjectMetrics.projected}/20 (Below 15.0 target)`);
+      if (subjectMetrics.projected < 14) {
+        score += (14 - subjectMetrics.projected) * 12;
+        reasons.push(`Projected score: ${subjectMetrics.projected}/20`);
       }
     } else {
       score += 20;
-      reasons.push(`First grades pending (Aiming for 15.00+ benchmark)`);
+      reasons.push("Initial continuous assessment pending");
     }
 
     // Factor 4: Topic Mastery Weaknesses / Unstarted

@@ -48,8 +48,8 @@ export default function AudioPlayer() {
       <div 
         style={{
           position: "fixed",
-          bottom: "16px",
-          right: "16px",
+          bottom: "20px",
+          left: "20px",
           zIndex: 900,
           background: "rgba(15, 22, 39, 0.92)",
           backdropFilter: "blur(20px)",

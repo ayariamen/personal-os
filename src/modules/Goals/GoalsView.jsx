@@ -31,26 +31,26 @@ export default function GoalsView() {
       
       {/* Top Banner */}
       <div className="glass-panel" style={{
-        padding: "24px",
+        padding: "20px 24px",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
         flexWrap: "wrap",
         gap: "16px",
-        background: "linear-gradient(135deg, rgba(20, 24, 40, 0.9) 0%, rgba(40, 25, 15, 0.85) 100%)",
-        border: "1px solid rgba(245, 158, 11, 0.3)"
+        background: "var(--bg-surface)",
+        border: "1px solid var(--border-subtle)"
       }}>
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
-            <Flame size={28} color="#f59e0b" fill="#f59e0b" />
-            <h1 style={{ fontSize: "1.5rem", fontWeight: 800, color: "#fff" }}>
-              Goals, Streaks & Achievement Vault
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
+            <Target size={24} color="var(--cyan-primary)" />
+            <h1 style={{ fontSize: "1.3rem", fontWeight: 700, color: "#fff" }}>
+              Goals & Milestones
             </h1>
-            <span className="badge badge-special">Multi-Tier Motivation</span>
+            <span className="badge badge-cyan">Execution Tracker</span>
           </div>
-          <p style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
-            Current Focus Streak: <strong className="mono" style={{ color: "#fbbf24" }}>{streak.currentDays} Consecutive Days</strong> • 
-            All-Time High: <strong className="mono" style={{ color: "#fff" }}>{streak.longestDays} Days</strong>
+          <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
+            Current Focus Streak: <strong className="mono" style={{ color: "#fff" }}>{streak.currentDays} Days</strong> • 
+            All-Time High: <strong className="mono" style={{ color: "var(--text-muted)" }}>{streak.longestDays} Days</strong>
           </p>
         </div>
 

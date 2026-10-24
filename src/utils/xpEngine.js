@@ -32,8 +32,8 @@ export function getCyberRankTitle(level) {
 export const ACHIEVEMENTS = [
   {
     id: "ach-1",
-    title: "Dean's Standard",
-    description: "Achieve or project a General University Average >= 15.00 / 20",
+    title: "Academic Excellence",
+    description: "Maintain confirmed academic progression across all semester modules",
     icon: "award",
     category: "Academic",
     unlocked: false,

@@ -34,6 +34,8 @@ export function AppProvider({ children }) {
   const [achievements, setAchievements] = useState(ACHIEVEMENTS);
   const [activityHeatmap, setActivityHeatmap] = useState(generateActivityHeatmapData());
   
+  const [academicTarget, setAcademicTarget] = useState(12.0);
+  
   // Gamification & XP (Fresh Start at 0)
   const [xp, setXp] = useState({
     academicXP: 0,
@@ -52,6 +54,7 @@ export function AppProvider({ children }) {
 
   const [isStudyModalOpen, setIsStudyModalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
 
   // Persistent Audio Player
   const [audioState, setAudioState] = useState({
@@ -89,6 +92,7 @@ export function AppProvider({ children }) {
         if (parsed.xp) setXp(parsed.xp);
         if (parsed.streak) setStreak(parsed.streak);
         if (parsed.studySessions) setStudySessions(parsed.studySessions);
+        if (parsed.academicTarget !== undefined) setAcademicTarget(parsed.academicTarget);
       }
     } catch (e) {
       console.error("Failed to load saved state:", e);
@@ -111,13 +115,14 @@ export function AppProvider({ children }) {
         career,
         xp,
         streak,
-        studySessions
+        studySessions,
+        academicTarget
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (e) {
       console.error("Failed to persist state:", e);
     }
-  }, [subjects, timetableSlots, cyberSkills, ctfs, notes, snippets, goals, career, xp, streak, studySessions, dataLoaded]);
+  }, [subjects, timetableSlots, cyberSkills, ctfs, notes, snippets, goals, career, xp, streak, studySessions, academicTarget, dataLoaded]);
 
   // Global Keyboard shortcuts (e.g. Ctrl+K)
   useEffect(() => {
@@ -270,7 +275,8 @@ export function AppProvider({ children }) {
       career,
       xp,
       streak,
-      studySessions
+      studySessions,
+      academicTarget
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -299,6 +305,7 @@ export function AppProvider({ children }) {
         if (parsed.xp) setXp(parsed.xp);
         if (parsed.streak) setStreak(parsed.streak);
         if (parsed.studySessions) setStudySessions(parsed.studySessions);
+        if (parsed.academicTarget !== undefined) setAcademicTarget(parsed.academicTarget);
         showToast("System state imported successfully", "success");
       } catch (err) {
         showToast("Invalid JSON backup file", "error");
@@ -313,6 +320,8 @@ export function AppProvider({ children }) {
       setActiveView,
       subjects,
       setSubjects,
+      academicTarget,
+      setAcademicTarget,
       updateSubjectGrades,
       timetableSlots,
       setTimetableSlots,
@@ -340,6 +349,8 @@ export function AppProvider({ children }) {
       setIsStudyModalOpen,
       isSearchOpen,
       setIsSearchOpen,
+      isCopilotOpen,
+      setIsCopilotOpen,
       audioState,
       setAudioState,
       toast,

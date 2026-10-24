@@ -46,7 +46,7 @@ export default function CareerView() {
 ### 👨‍💻 Technical Profile & Offensive Security Portfolio (2026/27)
 
 **Core Focus:** Low-Level Systems, Binary Exploitation (x86_64), and Secure Software Engineering
-**University Status:** Computer Science & Cybersecurity Target Academic Year (Targeting >= 15.00/20 General Average)
+**University Status:** Computer Science & Cybersecurity (Undergraduate Academic Track)
 
 #### 🛠️ Technical Competencies:
 - **Low-Level & Languages:** C, C++, Python (pwntools, Scapy), x86_64 Assembly, SQL, Modern JavaScript
@@ -70,25 +70,25 @@ ${topCTFs.length > 0 ? topCTFs.map(c => `- **${c.name}** (${c.platform} • ${c.
       
       {/* Top Banner */}
       <div className="glass-panel" style={{
-        padding: "24px",
+        padding: "20px 24px",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
         flexWrap: "wrap",
         gap: "16px",
-        background: "linear-gradient(135deg, rgba(17, 24, 39, 0.9) 0%, rgba(10, 35, 55, 0.9) 100%)",
-        border: "1px solid rgba(0, 242, 254, 0.25)"
+        background: "var(--bg-surface)",
+        border: "1px solid var(--border-subtle)"
       }}>
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
-            <Briefcase size={26} color="var(--cyan-primary)" />
-            <h1 style={{ fontSize: "1.5rem", fontWeight: 800, color: "#fff" }}>
-              Career Acceleration & Portfolio Builder
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
+            <Briefcase size={22} color="var(--cyan-primary)" />
+            <h1 style={{ fontSize: "1.3rem", fontWeight: 700, color: "#fff" }}>
+              Career & Technical Portfolio
             </h1>
-            <span className="badge badge-cyan">Day-1 Employability</span>
+            <span className="badge badge-cyan">Professional Preparation</span>
           </div>
-          <p style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
-            Building your LinkedIn presence and CV alongside university so you graduate fully employable.
+          <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
+            Professional profile checklists, technical competencies, and CV export.
           </p>
         </div>
 
@@ -201,7 +201,7 @@ ${topCTFs.length > 0 ? topCTFs.map(c => `- **${c.name}** (${c.platform} • ${c.
                 <h3 style={{ fontSize: "1.1rem", fontWeight: 700, color: "#fff" }}>
                   Technical CV Profile
                 </h3>
-                <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Targeting Offensive Security Roles</span>
+                <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Offensive Security & Systems Engineering Focus</span>
               </div>
             </div>
 

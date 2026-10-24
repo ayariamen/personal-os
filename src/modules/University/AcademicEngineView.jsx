@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 
 export default function AcademicEngineView() {
-  const { subjects, updateSubjectGrades, setSubjects } = useApp();
+  const { subjects, updateSubjectGrades, setSubjects, academicTarget = 12.0, setAcademicTarget } = useApp();
 
   const [useHypothetical, setUseHypothetical] = useState(false);
   const [selectedSubjectForModal, setSelectedSubjectForModal] = useState(null);
@@ -34,7 +34,8 @@ export default function AcademicEngineView() {
   const simMetrics = calculateUniversityMetrics(subjects, true);
   const activeMetrics = useHypothetical ? simMetrics : realMetrics;
 
-  const globalRequired = calculateGlobalRequiredAverage(subjects, TARGET_GRADE, OFFICIAL_DIVISOR);
+  const currentTarget = typeof academicTarget === "number" ? academicTarget : 12.0;
+  const globalRequired = calculateGlobalRequiredAverage(subjects, currentTarget, OFFICIAL_DIVISOR);
 
   const filteredSubjects = activeMetrics.subjectResults.filter(sub => {
     if (activeTab === "exam") return sub.regime === "EXAM";
@@ -46,139 +47,163 @@ export default function AcademicEngineView() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "24px", maxWidth: "1400px", margin: "0 auto", padding: "24px" }}>
       
-      {/* Header & Simulator Toggle */}
+      {/* Header & Controls */}
       <div className="glass-panel" style={{
-        padding: "24px",
+        padding: "20px 24px",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
         flexWrap: "wrap",
-        gap: "18px",
+        gap: "16px",
         background: useHypothetical 
-          ? "linear-gradient(135deg, rgba(20, 24, 45, 0.9) 0%, rgba(35, 20, 60, 0.9) 100%)"
-          : "var(--bg-surface)"
+          ? "rgba(25, 20, 45, 0.9)"
+          : "var(--bg-surface)",
+        border: "1px solid var(--border-subtle)"
       }}>
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
-            <GraduationCap size={26} color="var(--emerald-academic)" />
-            <h1 style={{ fontSize: "1.5rem", fontWeight: 800, color: "#fff" }}>
-              Academic Intelligence Engine
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
+            <GraduationCap size={24} color="var(--cyan-primary)" />
+            <h1 style={{ fontSize: "1.3rem", fontWeight: 700, color: "#fff" }}>
+              Academic Engine & Curriculum
             </h1>
-            <span className="badge badge-special">12 Subjects • Divisor {OFFICIAL_DIVISOR}</span>
+            <span className="badge badge-cyan">12 Modules • Divisor {OFFICIAL_DIVISOR}</span>
           </div>
-          <p style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
-            Engineered for a strict target of <strong style={{ color: "#fff" }}>&ge; 15.00/20</strong> with non-equal coefficient weighting.
+          <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
+            Weighted academic performance calculations across the semester curriculum.
           </p>
         </div>
 
-        {/* Hypothetical Sandbox Mode Switch */}
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        {/* User Academic Target & Simulator Controls */}
+        <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
+          {/* Target Configurator */}
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            background: "rgba(255, 255, 255, 0.04)",
+            border: "1px solid var(--border-subtle)",
+            borderRadius: "8px",
+            padding: "4px 10px"
+          }}>
+            <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>Personal Target:</span>
+            <input
+              type="number"
+              min="10"
+              max="20"
+              step="0.5"
+              value={currentTarget}
+              onChange={(e) => {
+                const val = parseFloat(e.target.value);
+                if (!isNaN(val) && val >= 0 && val <= 20 && setAcademicTarget) {
+                  setAcademicTarget(val);
+                }
+              }}
+              style={{
+                width: "56px",
+                padding: "3px 6px",
+                borderRadius: "5px",
+                background: "rgba(0, 0, 0, 0.4)",
+                border: "1px solid var(--border-subtle)",
+                color: "var(--cyan-primary)",
+                fontWeight: 700,
+                fontSize: "0.82rem",
+                textAlign: "center"
+              }}
+            />
+            <span style={{ fontSize: "0.75rem", color: "var(--text-dim)" }}>/ 20</span>
+          </div>
+
+          {/* Hypothetical Sandbox Mode Switch */}
           <button
             onClick={() => setUseHypothetical(!useHypothetical)}
             style={{
               display: "flex",
               alignItems: "center",
               gap: "8px",
-              padding: "10px 18px",
-              borderRadius: "10px",
-              fontSize: "0.85rem",
-              fontWeight: 700,
+              padding: "8px 16px",
+              borderRadius: "8px",
+              fontSize: "0.82rem",
+              fontWeight: 600,
               cursor: "pointer",
-              background: useHypothetical ? "linear-gradient(135deg, #a855f7 0%, #ec4899 100%)" : "rgba(255, 255, 255, 0.06)",
-              border: useHypothetical ? "1px solid #ec4899" : "1px solid var(--border-subtle)",
-              color: "#fff",
-              boxShadow: useHypothetical ? "0 0 20px rgba(168, 85, 247, 0.4)" : "none",
-              transition: "all 0.2s"
+              background: useHypothetical ? "rgba(0, 242, 254, 0.15)" : "rgba(255, 255, 255, 0.05)",
+              border: useHypothetical ? "1px solid var(--cyan-primary)" : "1px solid var(--border-subtle)",
+              color: useHypothetical ? "var(--cyan-primary)" : "#fff",
+              transition: "all 0.15s ease"
             }}
           >
-            <Sliders size={16} />
-            <span>{useHypothetical ? "✨ Sandbox Simulator (Active)" : "Launch 'What-If?' Simulator"}</span>
+            <Sliders size={15} />
+            <span>{useHypothetical ? "Simulator Mode (Active)" : "Sandbox Simulator"}</span>
           </button>
         </div>
       </div>
 
-      {/* Target Progress Bar & High-Level Summary Card */}
-      <div className="glass-panel" style={{ padding: "24px" }}>
+      {/* Summary KPI Cards */}
+      <div className="glass-panel" style={{ padding: "22px" }}>
         <div style={{
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-          gap: "16px",
-          marginBottom: "20px"
+          gap: "16px"
         }}>
           <div>
             <div style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)" }}>
-              {useHypothetical ? "Simulated Average" : "Projected Final Average"}
+              {useHypothetical ? "Simulated Average" : "Projected Semester Average"}
             </div>
             <div style={{ display: "flex", alignItems: "baseline", gap: "6px", marginTop: "4px" }}>
-              <span className="mono" style={{ fontSize: "2.4rem", fontWeight: 800, color: activeMetrics.projectedAverage >= 15 ? "var(--emerald-academic)" : "var(--amber-warn)" }}>
+              <span className="mono" style={{ fontSize: "2.2rem", fontWeight: 800, color: "#fff" }}>
                 {activeMetrics.projectedAverage.toFixed(2)}
               </span>
-              <span style={{ fontSize: "1rem", color: "var(--text-muted)" }}>/ 20</span>
+              <span style={{ fontSize: "0.95rem", color: "var(--text-muted)" }}>/ 20</span>
             </div>
-            {useHypothetical && (
-              <div style={{ fontSize: "0.75rem", color: "var(--purple-special)", marginTop: "2px" }}>
-                Delta vs Confirmed: {(activeMetrics.projectedAverage - realMetrics.currentConfirmedAverage).toFixed(2)} pts
-              </div>
-            )}
+            <div style={{ fontSize: "0.75rem", color: "var(--text-dim)", marginTop: "2px" }}>
+              {useHypothetical 
+                ? `Delta vs Confirmed: ${(activeMetrics.projectedAverage - realMetrics.currentConfirmedAverage).toFixed(2)} pts`
+                : "Weighted projection across 12 modules"}
+            </div>
           </div>
 
           <div>
             <div style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)" }}>
-              General Target Status
+              Confirmed Base Average
             </div>
             <div style={{ display: "flex", alignItems: "baseline", gap: "6px", marginTop: "4px" }}>
-              <span className="mono" style={{ fontSize: "2.4rem", fontWeight: 800, color: "#fff" }}>
-                15.00
+              <span className="mono" style={{ fontSize: "2.2rem", fontWeight: 800, color: "var(--cyan-primary)" }}>
+                {realMetrics.currentConfirmedAverage.toFixed(2)}
               </span>
-              <span style={{ fontSize: "1rem", color: "var(--text-muted)" }}>/ 20</span>
+              <span style={{ fontSize: "0.95rem", color: "var(--text-muted)" }}>/ 20</span>
             </div>
-            <div style={{ fontSize: "0.75rem", color: activeMetrics.gapToTarget <= 0 ? "var(--emerald-academic)" : "#fb7185" }}>
-              {activeMetrics.gapToTarget <= 0 ? "✓ 15.00 Target Met!" : `Need +${activeMetrics.gapToTarget} pts to hit target`}
+            <div style={{ fontSize: "0.75rem", color: "var(--text-dim)", marginTop: "2px" }}>
+              Actual marks from graded assessments
             </div>
           </div>
 
           <div>
             <div style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)" }}>
-              Global Required Assessment Average
+              Cumulative Weighted Points
             </div>
             <div style={{ display: "flex", alignItems: "baseline", gap: "6px", marginTop: "4px" }}>
-              <span className="mono" style={{ fontSize: "2.4rem", fontWeight: 800, color: globalRequired.requiredAverage <= 16 ? "var(--cyan-primary)" : "#fb7185" }}>
-                {globalRequired.requiredAverage.toFixed(2)}
+              <span className="mono" style={{ fontSize: "2.2rem", fontWeight: 800, color: "#fff" }}>
+                {activeMetrics.totalProjectedWeightedPoints.toFixed(1)}
               </span>
-              <span style={{ fontSize: "1rem", color: "var(--text-muted)" }}>/ 20</span>
+              <span style={{ fontSize: "0.95rem", color: "var(--text-muted)" }}>pts</span>
             </div>
-            <div style={{ fontSize: "0.75rem", color: "var(--text-dim)" }}>
-              Average score needed on remaining exams/DS
+            <div style={{ fontSize: "0.75rem", color: "var(--text-dim)", marginTop: "2px" }}>
+              Confirmed: {activeMetrics.totalConfirmedWeightedPoints.toFixed(1)} pts
             </div>
           </div>
 
           <div>
             <div style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", color: "var(--text-muted)" }}>
-              Total Coefficient Sum & Divisor
+              Coefficients & Divisor
             </div>
             <div style={{ display: "flex", alignItems: "baseline", gap: "6px", marginTop: "4px" }}>
-              <span className="mono" style={{ fontSize: "2.4rem", fontWeight: 800, color: "#fff" }}>
+              <span className="mono" style={{ fontSize: "2.2rem", fontWeight: 800, color: "#fff" }}>
                 {activeMetrics.totalSumOfCoefficients.toFixed(1)}
               </span>
-              <span style={{ fontSize: "1rem", color: "var(--text-muted)" }}>/ {OFFICIAL_DIVISOR}</span>
+              <span style={{ fontSize: "0.95rem", color: "var(--text-muted)" }}>/ {OFFICIAL_DIVISOR}</span>
             </div>
-            <div style={{ fontSize: "0.75rem", color: "var(--text-dim)" }}>
-              Official University Divisor applied
+            <div style={{ fontSize: "0.75rem", color: "var(--text-dim)", marginTop: "2px" }}>
+              Official university divisor applied
             </div>
-          </div>
-        </div>
-
-        {/* Visual Progress Bar */}
-        <div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: "6px" }}>
-            <span>Trajectory toward Honors (15.00/20)</span>
-            <span className="mono" style={{ fontWeight: 700, color: "#fff" }}>{activeMetrics.progressPercent}%</span>
-          </div>
-          <div className="progress-container" style={{ height: "10px" }}>
-            <div 
-              className="progress-fill progress-emerald" 
-              style={{ width: `${Math.min(100, activeMetrics.progressPercent)}%` }} 
-            />
           </div>
         </div>
       </div>
@@ -190,34 +215,34 @@ export default function AcademicEngineView() {
         gap: "16px"
       }}>
         <div className="glass-panel" style={{
-          padding: "18px",
-          border: "1px solid rgba(245, 158, 11, 0.3)",
-          background: "rgba(245, 158, 11, 0.05)"
+          padding: "16px 18px",
+          border: "1px solid var(--border-subtle)",
+          background: "var(--bg-surface)"
         }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
-            <AlertTriangle size={18} color="#f59e0b" />
-            <h4 style={{ fontSize: "0.9rem", fontWeight: 700, color: "#fbbf24" }}>
-              High-Weight Coefficient Watch: Théorie des graphes & Éthique (Coeff 2.0)
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+            <AlertTriangle size={16} color="var(--amber-warn)" />
+            <h4 style={{ fontSize: "0.85rem", fontWeight: 700, color: "#fff" }}>
+              High-Coefficient Weighting: Théorie des graphes & Éthique (Coeff 2.0)
             </h4>
           </div>
           <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
-            Subjects with a coefficient of <strong>2.0</strong> exert double the influence on your general average compared to coeff 1.0 subjects. Prioritize keeping these modules above 15.00.
+            Modules with a coefficient of <strong>2.0</strong> exert double the mathematical influence on your semester average compared to 1.0 coefficient modules.
           </p>
         </div>
 
         <div className="glass-panel" style={{
-          padding: "18px",
-          border: "1px solid rgba(0, 242, 254, 0.3)",
-          background: "rgba(0, 242, 254, 0.05)"
+          padding: "16px 18px",
+          border: "1px solid var(--border-subtle)",
+          background: "var(--bg-surface)"
         }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
-            <Sparkles size={18} color="var(--cyan-primary)" />
-            <h4 style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--cyan-primary)" }}>
-              High-Leverage Strategic Compensation
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+            <BookOpen size={16} color="var(--cyan-primary)" />
+            <h4 style={{ fontSize: "0.85rem", fontWeight: 700, color: "#fff" }}>
+              Assessment Distribution & Divisor Impact
             </h4>
           </div>
           <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
-            A high mark in <em>Éthique et lois des IT</em> (Coeff 2.0), <em>Théorie des graphes</em> (Coeff 2.0), or <em>Base de données</em> (Coeff 1.5) provides massive buffer points to safeguard your 15.00 university target.
+            Total weighted points are scaled against the official university divisor of <strong>15.5</strong>. High scores in core subjects provide substantial baseline stability.
           </p>
         </div>
       </div>
@@ -262,7 +287,7 @@ export default function AcademicEngineView() {
               <th style={{ padding: "14px 18px", color: "var(--text-muted)", fontWeight: 600 }}>DS2 / Future</th>
               <th style={{ padding: "14px 18px", color: "var(--text-muted)", fontWeight: 600 }}>Projected Mark</th>
               <th style={{ padding: "14px 18px", color: "var(--text-muted)", fontWeight: 600 }}>Contribution</th>
-              <th style={{ padding: "14px 18px", color: "var(--text-muted)", fontWeight: 600 }}>Solver</th>
+              <th style={{ padding: "14px 18px", color: "var(--text-muted)", fontWeight: 600 }}>Details</th>
             </tr>
           </thead>
           <tbody>
@@ -384,7 +409,7 @@ export default function AcademicEngineView() {
                       style={{ 
                         fontWeight: 800, 
                         fontSize: "1rem", 
-                        color: sub.metrics.projected >= 15 ? "var(--emerald-academic)" : sub.metrics.projected < 13 ? "#fb7185" : "var(--amber-warn)" 
+                        color: sub.metrics.projected >= currentTarget ? "var(--emerald-academic)" : sub.metrics.projected < 10 ? "#fb7185" : "var(--amber-warn)" 
                       }}
                     >
                       {sub.metrics.projected.toFixed(2)}
@@ -408,9 +433,9 @@ export default function AcademicEngineView() {
                       onClick={() => setSelectedSubjectForModal(sub)}
                       className="btn btn-secondary"
                       style={{ padding: "5px 10px", fontSize: "0.75rem" }}
-                      title="Calculate required mark to reach 15/20"
+                      title="View module breakdown and topics"
                     >
-                      <span>Required Mark</span>
+                      <span>Details</span>
                       <ArrowUpRight size={13} />
                     </button>
                   </td>
@@ -446,29 +471,47 @@ export default function AcademicEngineView() {
               </button>
             </div>
 
-            {/* Target Solver Card */}
+            {/* Assessment Structure & Score Card */}
             {(() => {
-              const req = calculateRequiredMark(selectedSubjectForModal, TARGET_GRADE);
+              const subGrade = calculateSubjectGrade(selectedSubjectForModal, useHypothetical);
+              const isExam = selectedSubjectForModal.regime === "EXAM";
               return (
                 <div style={{
-                  background: "rgba(0, 242, 254, 0.08)",
-                  border: "1px solid rgba(0, 242, 254, 0.25)",
-                  borderRadius: "14px",
-                  padding: "18px",
+                  background: "rgba(255, 255, 255, 0.03)",
+                  border: "1px solid var(--border-subtle)",
+                  borderRadius: "12px",
+                  padding: "16px",
                   marginBottom: "20px"
                 }}>
-                  <div style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", color: "var(--cyan-primary)", marginBottom: "4px" }}>
-                    Mathematical Target Solver (15.00/20 Target)
+                  <div style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", color: "var(--cyan-primary)", marginBottom: "10px" }}>
+                    Assessment Breakdown & Weighting
                   </div>
-                  <div style={{ display: "flex", alignItems: "baseline", gap: "8px", margin: "8px 0" }}>
-                    <span className="mono" style={{ fontSize: "2rem", fontWeight: 800, color: req.isPossible ? "#fff" : "#fb7185" }}>
-                      {req.requiredScore.toFixed(2)}
-                    </span>
-                    <span style={{ fontSize: "0.9rem", color: "var(--text-muted)" }}>/ 20 needed on {req.assessmentName}</span>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "12px", fontSize: "0.82rem" }}>
+                    <div>
+                      <span style={{ color: "var(--text-muted)" }}>Regime:</span>
+                      <div style={{ fontWeight: 700, color: "#fff", marginTop: "2px" }}>
+                        {selectedSubjectForModal.regime} ({isExam ? "70% Exam + 30% CC" : "40% DS1 + 40% DS2 + 20% CC"})
+                      </div>
+                    </div>
+                    <div>
+                      <span style={{ color: "var(--text-muted)" }}>Coefficient:</span>
+                      <div style={{ fontWeight: 700, color: "#fff", marginTop: "2px" }}>
+                        {selectedSubjectForModal.coefficient}x weight
+                      </div>
+                    </div>
+                    <div>
+                      <span style={{ color: "var(--text-muted)" }}>Confirmed Score:</span>
+                      <div className="mono" style={{ fontWeight: 700, color: "var(--cyan-primary)", marginTop: "2px" }}>
+                        {subGrade.currentConfirmed.toFixed(2)} / 20
+                      </div>
+                    </div>
+                    <div>
+                      <span style={{ color: "var(--text-muted)" }}>Projected Score:</span>
+                      <div className="mono" style={{ fontWeight: 700, color: "#fff", marginTop: "2px" }}>
+                        {subGrade.projected.toFixed(2)} / 20
+                      </div>
+                    </div>
                   </div>
-                  <p style={{ fontSize: "0.82rem", color: "var(--text-main)" }}>
-                    {req.description}
-                  </p>
                 </div>
               );
             })()}

@@ -491,18 +491,18 @@ export const INITIAL_GOALS = {
   ],
   weekly: [
     { id: "g-w-1", title: "Solve 1 Medium Binary Exploitation CTF on HTB", xp: 200, completed: false, category: "Cyber" },
-    { id: "g-w-2", title: "Maintain minimum 15.00 projected average across all 12 subjects", xp: 250, completed: false, category: "Academic" },
+    { id: "g-w-2", title: "Complete all weekly assignments and review high-weight modules", xp: 250, completed: false, category: "Academic" },
     { id: "g-w-3", title: "Complete 4 deep study sessions using the Focus Timer", xp: 150, completed: false, category: "Productivity" },
     { id: "g-w-4", title: "Publish 1 detailed CTF writeup in the Workspace", xp: 180, completed: false, category: "Career" }
   ],
   semester: [
-    { id: "g-s-1", title: "Achieve General University Average >= 15.00 / 20", xp: 1000, completed: false, category: "Academic" },
+    { id: "g-s-1", title: "Complete semester curriculum with strong cumulative average across all 12 modules", xp: 1000, completed: false, category: "Academic" },
     { id: "g-s-2", title: "Attain Cyber Level 20 & Root 10 Pwn Machines", xp: 800, completed: false, category: "Cyber" },
     { id: "g-s-3", title: "Ace MTA Database Fundamentals Certification with > 850 score", xp: 600, completed: false, category: "Academic" },
     { id: "g-s-4", title: "Build fully documented GitHub CTF Writeups Repository", xp: 500, completed: false, category: "Career" }
   ],
   longTerm: [
-    { id: "g-lt-1", title: "Graduate University with High Honors (Target >= 15.00/20)", category: "Academic" },
+    { id: "g-lt-1", title: "Graduate with academic distinction in Computer Science & Cybersecurity", category: "Academic" },
     { id: "g-lt-2", title: "Become a Top-tier Binary Exploitation / Reverse Engineering Specialist", category: "Cyber" },
     { id: "g-lt-3", title: "Compete in International CTFs (DEF CON, Google CTF, CyberClub lead)", category: "Cyber" },
     { id: "g-lt-4", title: "Secure a premier offensive security / exploit development role immediately upon graduation", category: "Career" }
@@ -514,7 +514,7 @@ export const INITIAL_CAREER_DATA = {
     readiness: 0,
     checklist: [
       { id: "li-1", text: "Professional Headline with Cyber + CS Student keywords", done: false },
-      { id: "li-2", text: "About summary highlighting Binary Exploitation focus & academic target", done: false },
+      { id: "li-2", text: "About summary highlighting low-level systems & offensive security focus", done: false },
       { id: "li-3", text: "Featured Section linking top CTF writeups and GitHub code", done: false },
       { id: "li-4", text: "Skills section filled with C, Python, x86 Assembly, GDB, Reverse Engineering", done: false },
       { id: "li-5", text: "Licenses & Certifications added (MTA DB, upcoming OSCP / eJPT)", done: false },
