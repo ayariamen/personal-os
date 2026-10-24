@@ -1,8 +1,8 @@
-// App.jsx - Main Application Shell & Master Controller
+// App.jsx - Main Application Shell with sidebar layout
 
 import React from "react";
 import { AppProvider, useApp } from "./context/AppContext";
-import Navigation from "./components/Navigation";
+import Navigation, { TopBar } from "./components/Navigation";
 import AudioPlayer from "./components/AudioPlayer";
 import StudySessionModal from "./components/StudySessionModal";
 import GlobalSearchModal from "./components/GlobalSearchModal";
@@ -21,14 +21,18 @@ function MainContent() {
   const { activeView } = useApp();
 
   return (
-    <main style={{ minHeight: "calc(100vh - 65px)", paddingBottom: "100px" }}>
-      {activeView === "dashboard" && <DashboardView />}
-      {activeView === "university" && <AcademicEngineView />}
-      {activeView === "timetable" && <TimetableView />}
-      {activeView === "cyber" && <CyberProgressionView />}
-      {activeView === "workspace" && <WorkspaceView />}
-      {activeView === "goals" && <GoalsView />}
-      {activeView === "career" && <CareerView />}
+    <main className="main-content">
+      {activeView === "dashboard"   && <DashboardView />}
+      {activeView === "university"  && <AcademicEngineView />}
+      {activeView === "timetable"   && <TimetableView />}
+      {activeView === "cyber"       && <CyberProgressionView />}
+      {activeView === "workspace"   && <WorkspaceView />}
+      {activeView === "goals"       && <GoalsView />}
+      {activeView === "career"      && <CareerView />}
+      {/* Placeholder views for new nav items */}
+      {(activeView === "ctfs" || activeView === "projects" || activeView === "settings") && (
+        <CyberProgressionView />
+      )}
     </main>
   );
 }
@@ -36,9 +40,17 @@ function MainContent() {
 export default function App() {
   return (
     <AppProvider>
-      <div className="app-shell" style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+      <div className="app-layout">
+        {/* Left Sidebar */}
         <Navigation />
-        <MainContent />
+
+        {/* Right column: topbar + content */}
+        <div className="app-body">
+          <TopBar />
+          <MainContent />
+        </div>
+
+        {/* Overlays & floating widgets */}
         <AudioPlayer />
         <AIChatBot />
         <StudySessionModal />

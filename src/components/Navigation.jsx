@@ -1,279 +1,218 @@
-// Navigation.jsx - Persistent top navigation bar & command header
+// Navigation.jsx - Left Sidebar & TopBar matching Aegis OS reference design
 
-import React, { useState, useEffect } from "react";
+import React, { useRef } from "react";
 import { useApp } from "../context/AppContext";
-import { 
-  Shield, 
-  GraduationCap, 
-  Calendar, 
-  Terminal, 
-  BookOpen, 
-  Target, 
-  Briefcase, 
-  Search, 
-  Play, 
-  Flame, 
-  Download, 
-  Upload, 
+import {
+  Home,
+  GraduationCap,
+  Shield,
+  Flag,
+  Clock,
+  FileText,
+  Briefcase,
+  Code2,
+  Target,
+  Settings,
+  Search,
+  Bell,
+  Moon,
+  Bot,
+  Download,
+  Upload,
   RotateCcw,
-  Sparkles,
-  Bot
 } from "lucide-react";
-import { calculateLevelFromXP, getCyberRankTitle } from "../utils/xpEngine";
+
+export function AegisDeltaLogo({ size = 28, glow = true }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      fill="none"
+      style={{
+        filter: glow ? "drop-shadow(0 0 8px rgba(0, 242, 254, 0.45))" : "none",
+        flexShrink: 0,
+      }}
+    >
+      <defs>
+        <linearGradient id="aegisDeltaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#00f2fe" />
+          <stop offset="50%" stopColor="#3b82f6" />
+          <stop offset="100%" stopColor="#1d4ed8" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M50 10 L12 88 L38 88 L50 62 L62 88 L88 88 Z"
+        fill="url(#aegisDeltaGrad)"
+      />
+    </svg>
+  );
+}
+
+const NAV_ITEMS = [
+  { id: "dashboard",   label: "Home",           icon: Home },
+  { id: "university",  label: "Academic",        icon: GraduationCap },
+  { id: "cyber",       label: "Cybersecurity",   icon: Shield },
+  { id: "ctfs",        label: "CTFs",            icon: Flag },
+  { id: "timetable",   label: "Study Sessions",  icon: Clock },
+  { id: "workspace",   label: "Notes",           icon: FileText },
+  { id: "career",      label: "Career",          icon: Briefcase },
+  { id: "projects",    label: "Projects",        icon: Code2 },
+  { id: "goals",       label: "Goals",           icon: Target },
+  { id: "settings",    label: "Settings",        icon: Settings },
+];
 
 export default function Navigation() {
-  const { 
-    activeView, 
-    setActiveView, 
-    streak, 
-    xp, 
-    setIsStudyModalOpen, 
-    setIsSearchOpen,
-    isCopilotOpen,
-    setIsCopilotOpen,
-    exportDataJson,
+  const {
+    activeView,
+    setActiveView,
     importDataJson,
-    resetToFactoryDefaults
   } = useApp();
 
-  const [currentTime, setCurrentTime] = useState("");
-  const fileInputRef = React.useRef(null);
-
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setCurrentTime(now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const overallLevel = calculateLevelFromXP(xp.totalXP, 80);
-  const cyberLevel = calculateLevelFromXP(xp.cyberXP, 70);
-  const cyberTitle = getCyberRankTitle(cyberLevel.level);
-
-  const navItems = [
-    { id: "dashboard", label: "Dashboard", icon: Sparkles },
-    { id: "university", label: "University Engine", icon: GraduationCap },
-    { id: "timetable", label: "Timetable", icon: Calendar },
-    { id: "cyber", label: "Cyber & Pwn ⭐", icon: Terminal },
-    { id: "workspace", label: "Workspace & Code", icon: BookOpen },
-    { id: "goals", label: "Goals & Streaks", icon: Target },
-    { id: "career", label: "Career & CV", icon: Briefcase },
-  ];
+  const fileInputRef = useRef(null);
 
   return (
-    <header style={{
-      position: "sticky",
-      top: 0,
-      zIndex: 100,
-      background: "rgba(11, 15, 25, 0.88)",
-      backdropFilter: "blur(20px)",
-      borderBottom: "1px solid var(--border-subtle)",
-      padding: "10px 24px",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: "16px"
-    }}>
-      {/* Brand & Status */}
-      <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-        <div 
-          onClick={() => setActiveView("dashboard")}
-          style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}
-        >
-          <div style={{
-            width: "36px",
-            height: "36px",
-            borderRadius: "10px",
-            background: "linear-gradient(135deg, #00f2fe 0%, #a855f7 100%)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: "#070a12",
-            boxShadow: "0 0 16px rgba(0, 242, 254, 0.35)"
-          }}>
-            <Shield size={20} strokeWidth={2.5} />
+    <aside className="sidebar">
+      {/* Brand Header */}
+      <div className="sidebar-logo" onClick={() => setActiveView("dashboard")}>
+        <AegisDeltaLogo size={32} />
+        <div className="sidebar-logo-text">
+          <div className="sidebar-brand">
+            AEGIS <span>OS</span>
           </div>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <span style={{ fontWeight: 800, fontSize: "1.05rem", letterSpacing: "-0.02em", color: "#fff" }}>
-                AEGIS<span style={{ color: "var(--cyan-primary)" }}>OS</span>
-              </span>
-              <span className="badge badge-special" style={{ fontSize: "0.68rem", padding: "1px 6px" }}>
-                2026/27
-              </span>
-            </div>
-            <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: "6px" }}>
-              <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#10b981", boxShadow: "0 0 8px #10b981" }}></span>
-              <span>{cyberTitle} • Lvl {cyberLevel.level}</span>
-            </div>
-          </div>
+          <div className="sidebar-tagline">Discipline • Progress • Freedom</div>
         </div>
-
-        {/* Global Search Button */}
-        <button 
-          onClick={() => setIsSearchOpen(true)}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            padding: "6px 12px",
-            background: "rgba(255, 255, 255, 0.05)",
-            border: "1px solid var(--border-subtle)",
-            borderRadius: "8px",
-            color: "var(--text-muted)",
-            fontSize: "0.8rem",
-            cursor: "pointer",
-            transition: "all 0.2s"
-          }}
-          onMouseEnter={(e) => e.currentTarget.style.borderColor = "var(--border-focus)"}
-          onMouseLeave={(e) => e.currentTarget.style.borderColor = "var(--border-subtle)"}
-        >
-          <Search size={14} />
-          <span>Quick Find...</span>
-          <kbd style={{ 
-            background: "rgba(255,255,255,0.08)", 
-            padding: "2px 5px", 
-            borderRadius: "4px", 
-            fontSize: "0.7rem",
-            fontFamily: "var(--font-mono)"
-          }}>Ctrl K</kbd>
-        </button>
       </div>
 
-      {/* Navigation Tabs */}
-      <nav style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-        {navItems.map((item) => {
+      {/* Nav Menu */}
+      <nav className="sidebar-nav">
+        {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activeView === item.id;
           return (
             <button
               key={item.id}
               onClick={() => setActiveView(item.id)}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "7px",
-                padding: "7px 13px",
-                borderRadius: "9px",
-                fontSize: "0.84rem",
-                fontWeight: isActive ? 700 : 500,
-                color: isActive ? "#ffffff" : "var(--text-muted)",
-                background: isActive ? "rgba(0, 242, 254, 0.12)" : "transparent",
-                border: isActive ? "1px solid rgba(0, 242, 254, 0.35)" : "1px solid transparent",
-                cursor: "pointer",
-                transition: "all 0.15s ease"
-              }}
-              onMouseEnter={(e) => {
-                if (!isActive) e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
-              }}
-              onMouseLeave={(e) => {
-                if (!isActive) e.currentTarget.style.background = "transparent";
-              }}
+              className={`sidebar-nav-item ${isActive ? "active" : ""}`}
+              id={`nav-${item.id}`}
             >
-              <Icon size={15} color={isActive ? "var(--cyan-primary)" : "currentColor"} />
+              <Icon size={18} strokeWidth={isActive ? 2.2 : 1.8} />
               <span>{item.label}</span>
             </button>
           );
         })}
       </nav>
 
-      {/* Right Actions: Study Trigger, Streak, Time & Backup */}
-      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-        {/* AI Copilot Quick Launcher */}
-        <button
-          onClick={() => setIsCopilotOpen(prev => !prev)}
-          className="btn"
-          title="Toggle AI Copilot (Ctrl+J)"
-          style={{
-            padding: "6px 12px",
-            fontSize: "0.82rem",
-            background: isCopilotOpen ? "rgba(0, 242, 254, 0.2)" : "rgba(255, 255, 255, 0.06)",
-            border: isCopilotOpen ? "1px solid rgba(0, 242, 254, 0.5)" : "1px solid var(--border-subtle)",
-            color: isCopilotOpen ? "var(--cyan-primary)" : "var(--text-main)",
-            gap: "6px"
-          }}
-        >
-          <Bot size={14} color="var(--cyan-primary)" />
-          <span>COPILOT</span>
-        </button>
-
-        {/* Interactive Study Session Trigger */}
-        <button 
-          onClick={() => setIsStudyModalOpen(true)}
-          className="btn btn-primary"
-          style={{ padding: "6px 14px", fontSize: "0.82rem" }}
-        >
-          <Play size={13} fill="currentColor" />
-          <span>START STUDY</span>
-        </button>
-
-        {/* Streak Indicator */}
-        <div 
-          onClick={() => setActiveView("goals")}
-          title="Daily Focus Streak (click to view goals & heatmap)"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "5px",
-            padding: "5px 10px",
-            background: "rgba(245, 158, 11, 0.12)",
-            border: "1px solid rgba(245, 158, 11, 0.3)",
-            borderRadius: "8px",
-            color: "#fbbf24",
-            fontSize: "0.82rem",
-            fontWeight: 700,
-            cursor: "pointer"
-          }}
-        >
-          <Flame size={15} fill="#f59e0b" color="#f59e0b" />
-          <span className="mono">{streak.currentDays}d</span>
+      {/* Sidebar Footer with Quote & Status */}
+      <div className="sidebar-footer">
+        <div className="sidebar-quote-box">
+          <p className="sidebar-quote-text">
+            "The best time to plant a tree was 20 years ago. The second best time is now."
+          </p>
+          <span className="sidebar-quote-author">— Chinese Proverb</span>
+          <div className="sidebar-quote-watermark">
+            <AegisDeltaLogo size={42} glow={false} />
+          </div>
         </div>
 
-        {/* Real-time Clock */}
-        <div className="mono" style={{ fontSize: "0.8rem", color: "var(--text-muted)", minWidth: "62px" }}>
-          {currentTime}
-        </div>
-
-        {/* Data Persistence Tools */}
-        <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-          <button
-            onClick={exportDataJson}
-            title="Export JSON Backup of Personal OS"
-            className="btn btn-secondary"
-            style={{ padding: "6px", borderRadius: "8px" }}
-          >
-            <Download size={14} />
-          </button>
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            title="Import JSON Backup"
-            className="btn btn-secondary"
-            style={{ padding: "6px", borderRadius: "8px" }}
-          >
-            <Upload size={14} />
-          </button>
-          <input
-            type="file"
-            ref={fileInputRef}
-            style={{ display: "none" }}
-            accept=".json"
-            onChange={(e) => {
-              if (e.target.files?.[0]) importDataJson(e.target.files[0]);
-            }}
-          />
-          <button
-            onClick={resetToFactoryDefaults}
-            title="Reset to Factory Defaults"
-            className="btn btn-secondary"
-            style={{ padding: "6px", borderRadius: "8px", color: "var(--text-dim)" }}
-          >
-            <RotateCcw size={14} />
-          </button>
+        <div className="sidebar-version-wrap">
+          <span className="sidebar-version">Aegis OS v1.0.0</span>
+          <div className="sidebar-online">
+            <span className="online-dot" />
+            <span>System Online</span>
+          </div>
         </div>
       </div>
+
+      {/* Hidden file input for import */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        style={{ display: "none" }}
+        accept=".json"
+        onChange={(e) => {
+          if (e.target.files?.[0]) importDataJson(e.target.files[0]);
+        }}
+      />
+    </aside>
+  );
+}
+
+// TopBar Component
+export function TopBar() {
+  const {
+    setIsSearchOpen,
+    setIsCopilotOpen,
+    isCopilotOpen,
+    exportDataJson,
+    importDataJson,
+    resetToFactoryDefaults,
+  } = useApp();
+
+  const fileInputRef = useRef(null);
+
+  return (
+    <header className="topbar">
+      {/* Search Input */}
+      <div className="topbar-search" onClick={() => setIsSearchOpen(true)}>
+        <Search size={15} className="topbar-search-icon" />
+        <span className="topbar-search-placeholder">Search anything...</span>
+        <kbd className="topbar-kbd">Ctrl K</kbd>
+      </div>
+
+      {/* Actions & Profile */}
+      <div className="topbar-actions">
+        {/* Dark mode button */}
+        <button className="topbar-icon-btn" title="Toggle theme">
+          <Moon size={17} />
+        </button>
+
+        {/* Notification bell with badge */}
+        <button className="topbar-icon-btn topbar-bell-btn" title="Notifications">
+          <Bell size={17} />
+          <span className="topbar-notification-badge">1</span>
+        </button>
+
+        {/* AI Copilot shortcut */}
+        <button
+          className={`topbar-icon-btn ${isCopilotOpen ? "active" : ""}`}
+          onClick={() => setIsCopilotOpen((prev) => !prev)}
+          title="Open Aegis Coach"
+          style={{ color: isCopilotOpen ? "#00f2fe" : undefined }}
+        >
+          <Bot size={17} />
+        </button>
+
+        {/* Data tools */}
+        <button className="topbar-icon-btn" title="Export backup" onClick={exportDataJson}>
+          <Download size={15} />
+        </button>
+        <button className="topbar-icon-btn" title="Import backup" onClick={() => fileInputRef.current?.click()}>
+          <Upload size={15} />
+        </button>
+        <button className="topbar-icon-btn" title="Reset to defaults" onClick={resetToFactoryDefaults} style={{ color: "#f43f5e" }}>
+          <RotateCcw size={15} />
+        </button>
+
+        {/* User Profile Pill */}
+        <div className="topbar-user">
+          <div className="topbar-avatar">A</div>
+          <div className="topbar-user-info">
+            <span className="topbar-username">Ayariamen</span>
+            <span className="topbar-role">Student • Learner • Builder</span>
+          </div>
+        </div>
+      </div>
+
+      <input
+        type="file"
+        ref={fileInputRef}
+        style={{ display: "none" }}
+        accept=".json"
+        onChange={(e) => {
+          if (e.target.files?.[0]) importDataJson(e.target.files[0]);
+        }}
+      />
     </header>
   );
 }
