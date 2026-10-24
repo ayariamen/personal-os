@@ -97,36 +97,28 @@ function DonutChart({ pct = 68, size = 96, stroke = 11 }) {
   );
 }
 
-// Mini Sparkline for Study Streak
+// Mini Sparkline for Study Streak — flat when no activity yet
 function StreakSparkline() {
   return (
     <div style={{ width: "100%", height: 32, margin: "6px 0 2px" }}>
       <svg width="100%" height="32" viewBox="0 0 100 32" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="streakAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.0" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M0 24 Q18 8 36 20 T72 12 T100 16 L100 32 L0 32 Z"
-          fill="url(#streakAreaGrad)"
-        />
-        <path
-          d="M0 24 Q18 8 36 20 T72 12 T100 16"
-          fill="none"
-          stroke="#38bdf8"
-          strokeWidth="2.2"
-          strokeLinecap="round"
+        {/* Flat line — no activity yet */}
+        <line
+          x1="0" y1="28" x2="100" y2="28"
+          stroke="rgba(56,189,248,0.25)"
+          strokeWidth="2"
+          strokeDasharray="4 4"
         />
       </svg>
     </div>
   );
 }
 
-// Mini Bar Chart for Completed CTFs
-function AscendingBars() {
-  const bars = [25, 38, 52, 65, 80, 100];
+// Mini Bar Chart for Completed CTFs — all bars at zero when no CTFs done
+function AscendingBars({ count = 0 }) {
+  const bars = count === 0
+    ? [4, 4, 4, 4, 4, 4]   // flat placeholder bars at minimum height
+    : [25, 38, 52, 65, 80, 100];
   return (
     <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height: 32, margin: "6px 0 2px" }}>
       {bars.map((h, i) => (
@@ -135,9 +127,11 @@ function AscendingBars() {
           style={{
             flex: 1,
             height: `${h}%`,
-            background: "linear-gradient(180deg, #38bdf8, #2563eb)",
+            background: count === 0
+              ? "rgba(56,189,248,0.15)"
+              : "linear-gradient(180deg, #38bdf8, #2563eb)",
             borderRadius: 2,
-            opacity: 0.4 + (i / bars.length) * 0.6,
+            opacity: count === 0 ? 0.4 : (0.4 + (i / bars.length) * 0.6),
           }}
         />
       ))}
@@ -219,7 +213,7 @@ export default function DashboardView() {
     subjects = [],
     ctfs = [],
     goals = { daily: [], weekly: [] },
-    streak = { currentDays: 3, longestDays: 12 },
+    streak = { currentDays: 0, longestDays: 0 },
     setActiveView,
     setIsStudyModalOpen,
     setIsCopilotOpen,
@@ -229,33 +223,27 @@ export default function DashboardView() {
   const completedCTFs = ctfs.filter((c) => c.solved).length;
   const activeGoalsCount = [...(goals.daily || []), ...(goals.weekly || [])].filter((g) => !g.completed).length;
 
-  // Top subjects matching reference image
+  // Academic subjects — all at 0% until user adds grades
   const defaultSubjects = [
-    { name: "Computer Networks",     pct: 78, letter: "B+" },
-    { name: "Operating Systems",      pct: 65, letter: "B" },
-    { name: "Mathematics for CS",     pct: 52, letter: "C+" },
-    { name: "Security Fundamentals",  pct: 71, letter: "B+" },
-    { name: "Programming (C/C++)",    pct: 88, letter: "A" },
+    { name: "Computer Networks",     pct: 0, letter: "—" },
+    { name: "Operating Systems",      pct: 0, letter: "—" },
+    { name: "Mathematics for CS",     pct: 0, letter: "—" },
+    { name: "Security Fundamentals",  pct: 0, letter: "—" },
+    { name: "Programming (C/C++)",    pct: 0, letter: "—" },
   ];
 
-  // Cyber skills matching reference image
+  // Cyber skills — all at level 0, 0% until user logs progress
   const cyberRows = [
-    { name: "Binary Exploitation",   level: 3, pct: 60 },
-    { name: "Reverse Engineering",    level: 2, pct: 45 },
-    { name: "Web Security",           level: 2, pct: 50 },
-    { name: "Linux & Networking",     level: 3, pct: 70 },
-    { name: "CTFs & Competitions",    level: 2, pct: 55 },
-    { name: "Scripting & Automation", level: 2, pct: 40 },
+    { name: "Binary Exploitation",   level: 0, pct: 0 },
+    { name: "Reverse Engineering",    level: 0, pct: 0 },
+    { name: "Web Security",           level: 0, pct: 0 },
+    { name: "Linux & Networking",     level: 0, pct: 0 },
+    { name: "CTFs & Competitions",    level: 0, pct: 0 },
+    { name: "Scripting & Automation", level: 0, pct: 0 },
   ];
 
-  // Stateful interactive Upcoming Tasks
-  const [tasks, setTasks] = useState([
-    { id: 1, title: "Finish OS lab report",      due: "Today • Academic",       priority: "High",   prioColor: "#ef4444", completed: false },
-    { id: 2, title: "Study for Networks exam",   due: "Tomorrow • Academic",    priority: "High",   prioColor: "#ef4444", completed: false },
-    { id: 3, title: "Finish TryHackMe room",     due: "Nov 16 • Cybersecurity", priority: "Medium", prioColor: "#f59e0b", completed: false },
-    { id: 4, title: "Update CV & LinkedIn",      due: "Nov 18 • Career",        priority: "Medium", prioColor: "#f59e0b", completed: false },
-    { id: 5, title: "Review CTF writeups",       due: "Nov 20 • CTFs",          priority: "Low",    prioColor: "#10b981", completed: false },
-  ]);
+  // Stateful interactive Upcoming Tasks — empty by default, user adds their own
+  const [tasks, setTasks] = useState([]);
 
   const [isAddingTask, setIsAddingTask] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState("");
@@ -291,47 +279,16 @@ export default function DashboardView() {
     if (showToast) showToast("Task created successfully", "success");
   };
 
-  // Recent Activity
-  const recentActivity = [
-    {
-      icon: Check,
-      iconBg: "#10b981",
-      title: "Completed: picoCTF - buffer overflow",
-      meta: "CTF • 2 hours ago",
-    },
-    {
-      icon: Clock,
-      iconBg: "#3b82f6",
-      title: "Finished study session (2h 15m)",
-      meta: "Study Session • 4 hours ago",
-    },
-    {
-      icon: Shield,
-      iconBg: "#3b82f6",
-      title: "Updated skill: Reverse Engineering",
-      meta: "Cybersecurity • 1 day ago",
-    },
-    {
-      icon: FileText,
-      iconBg: "#3b82f6",
-      title: "Added note: x86 Assembly Basics",
-      meta: "Notes • 1 day ago",
-    },
-    {
-      icon: Flag,
-      iconBg: "#f59e0b",
-      title: "Reached milestone: 10 CTFs",
-      meta: "CTF • 2 days ago",
-    },
-  ];
+  // Recent Activity — empty until user performs real actions
+  const recentActivity = [];
 
-  // Career Roadmap
+  // Career Roadmap — all pending at day 0
   const careerSteps = [
-    { title: "Build strong foundation",           status: "active",  sub: "In progress • 3/5 areas" },
-    { title: "Gain real-world experience",        status: "pending", sub: "Not started • 0/3" },
-    { title: "Build portfolio & personal projects",status: "pending", sub: "Not started • 0/5" },
-    { title: "Apply for internships / jobs",      status: "pending", sub: "Not started • 0/4" },
-    { title: "Act on long-term goals",            status: "pending", sub: "Not started • 0/3" },
+    { title: "Build strong foundation",            status: "pending", sub: "Not started • 0/5 areas" },
+    { title: "Gain real-world experience",         status: "pending", sub: "Not started • 0/3" },
+    { title: "Build portfolio & personal projects", status: "pending", sub: "Not started • 0/5" },
+    { title: "Apply for internships / jobs",       status: "pending", sub: "Not started • 0/4" },
+    { title: "Act on long-term goals",             status: "pending", sub: "Not started • 0/3" },
   ];
 
   // Quick Access buttons
@@ -377,7 +334,7 @@ export default function DashboardView() {
                 <span className="db-chip-dot purple" />
                 <span>Next exam</span>
                 <ArrowRight size={11} className="db-chip-arrow" />
-                <span className="db-chip-val purple">12 days</span>
+                <span className="db-chip-val purple">—</span>
               </div>
 
               <div
@@ -389,7 +346,7 @@ export default function DashboardView() {
                 <Clock size={13} className="db-chip-icon" />
                 <span>Study time today</span>
                 <ArrowRight size={11} className="db-chip-arrow" />
-                <span className="db-chip-val gold">4h 30m</span>
+                <span className="db-chip-val gold">0h 0m</span>
               </div>
             </div>
           </div>
@@ -416,7 +373,7 @@ export default function DashboardView() {
 
           <div className="db-overall-content">
             <div className="db-donut-wrap">
-              <DonutChart pct={68} size={92} stroke={11} />
+              <DonutChart pct={0} size={92} stroke={11} />
             </div>
 
             <div className="db-progress-breakdown">
@@ -424,43 +381,43 @@ export default function DashboardView() {
                 <span className="breakdown-bullet blue"><GraduationCap size={11} /></span>
                 <span className="breakdown-label">Academic</span>
                 <div className="breakdown-bar">
-                  <ProgressBar value={72} color="#3b82f6" height={4} />
+                  <ProgressBar value={0} color="#3b82f6" height={4} />
                 </div>
-                <span className="breakdown-pct">72%</span>
+                <span className="breakdown-pct">0%</span>
               </div>
 
               <div className="breakdown-row">
                 <span className="breakdown-bullet cyan"><Shield size={11} /></span>
                 <span className="breakdown-label">Cybersecurity</span>
                 <div className="breakdown-bar">
-                  <ProgressBar value={64} color="#00f2fe" height={4} />
+                  <ProgressBar value={0} color="#00f2fe" height={4} />
                 </div>
-                <span className="breakdown-pct">64%</span>
+                <span className="breakdown-pct">0%</span>
               </div>
 
               <div className="breakdown-row">
                 <span className="breakdown-bullet purple"><Flag size={11} /></span>
                 <span className="breakdown-label">CTFs</span>
                 <div className="breakdown-bar">
-                  <ProgressBar value={58} color="#a855f7" height={4} />
+                  <ProgressBar value={0} color="#a855f7" height={4} />
                 </div>
-                <span className="breakdown-pct">58%</span>
+                <span className="breakdown-pct">0%</span>
               </div>
 
               <div className="breakdown-row">
                 <span className="breakdown-bullet red"><Target size={11} /></span>
                 <span className="breakdown-label">Career</span>
                 <div className="breakdown-bar">
-                  <ProgressBar value={42} color="#f43f5e" height={4} />
+                  <ProgressBar value={0} color="#f43f5e" height={4} />
                 </div>
-                <span className="breakdown-pct">42%</span>
+                <span className="breakdown-pct">0%</span>
               </div>
             </div>
           </div>
 
           <div className="db-overall-footer">
             <TrendingUp size={13} className="footer-trend-icon" />
-            <span>You're making steady progress. Keep it up.</span>
+            <span>Start logging progress to see your growth here.</span>
           </div>
         </div>
 
@@ -471,7 +428,7 @@ export default function DashboardView() {
               <Target size={15} className="title-icon cyan" /> Active Goals
             </span>
           </div>
-          <div className="db-giant-number">{activeGoalsCount || 4}</div>
+          <div className="db-giant-number">{activeGoalsCount}</div>
           <div className="db-stat-sub">In progress</div>
           <div className="db-card-bottom-action">
             <button className="db-viewall-link" onClick={() => setActiveView("goals")}>
@@ -487,11 +444,11 @@ export default function DashboardView() {
               <Flame size={15} className="title-icon amber" /> Study Streak
             </span>
           </div>
-          <div className="db-giant-number">{streak.currentDays || 3}</div>
+          <div className="db-giant-number">{streak.currentDays}</div>
           <div className="db-stat-sub">days</div>
           <StreakSparkline />
           <div className="db-stat-caption">
-            Longest: <span className="highlight-val">{streak.longestDays || 12} days</span>
+            Longest: <span className="highlight-val">{streak.longestDays} days</span>
           </div>
         </div>
 
@@ -502,9 +459,9 @@ export default function DashboardView() {
               <Flag size={15} className="title-icon blue" /> Completed CTFs
             </span>
           </div>
-          <div className="db-giant-number">{completedCTFs || 12}</div>
+          <div className="db-giant-number">{completedCTFs}</div>
           <div className="db-stat-sub">total</div>
-          <AscendingBars />
+          <AscendingBars count={completedCTFs} />
           <div className="db-card-bottom-action">
             <button className="db-viewall-link" onClick={() => setActiveView("ctfs")}>
               View all <ArrowRight size={11} />
@@ -618,44 +575,51 @@ export default function DashboardView() {
           )}
 
           <div className="db-tasks-list">
-            {tasks.map((task) => (
-              <div
-                key={task.id}
-                className="db-task-item"
-                style={{ opacity: task.completed ? 0.5 : 1, transition: "opacity 0.2s" }}
-              >
-                <div
-                  className="task-radio-circle"
-                  onClick={() => toggleTask(task.id)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    background: task.completed ? "rgba(16, 185, 129, 0.2)" : "transparent",
-                    borderColor: task.completed ? "#10b981" : "#475569",
-                  }}
-                  title={task.completed ? "Mark incomplete" : "Mark completed"}
-                >
-                  {task.completed && <Check size={10} color="#10b981" strokeWidth={3} />}
-                </div>
-                <div className="task-info">
-                  <span className="task-title" style={{ textDecoration: task.completed ? "line-through" : "none" }}>
-                    {task.title}
-                  </span>
-                  <span className="task-meta">{task.due}</span>
-                </div>
-                <span
-                  className="task-priority-badge"
-                  style={{
-                    color: task.prioColor,
-                    backgroundColor: `${task.prioColor}1a`,
-                    borderColor: `${task.prioColor}40`,
-                  }}
-                >
-                  {task.priority}
-                </span>
+            {tasks.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "24px 0", color: "#475569", fontSize: "0.78rem" }}>
+                <CheckCircle2 size={28} style={{ marginBottom: 8, opacity: 0.3, display: "block", margin: "0 auto 8px" }} />
+                No tasks yet. Hit <strong style={{ color: "#94a3b8" }}>+</strong> to add your first one.
               </div>
-            ))}
+            ) : (
+              tasks.map((task) => (
+                <div
+                  key={task.id}
+                  className="db-task-item"
+                  style={{ opacity: task.completed ? 0.5 : 1, transition: "opacity 0.2s" }}
+                >
+                  <div
+                    className="task-radio-circle"
+                    onClick={() => toggleTask(task.id)}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      background: task.completed ? "rgba(16, 185, 129, 0.2)" : "transparent",
+                      borderColor: task.completed ? "#10b981" : "#475569",
+                    }}
+                    title={task.completed ? "Mark incomplete" : "Mark completed"}
+                  >
+                    {task.completed && <Check size={10} color="#10b981" strokeWidth={3} />}
+                  </div>
+                  <div className="task-info">
+                    <span className="task-title" style={{ textDecoration: task.completed ? "line-through" : "none" }}>
+                      {task.title}
+                    </span>
+                    <span className="task-meta">{task.due}</span>
+                  </div>
+                  <span
+                    className="task-priority-badge"
+                    style={{
+                      color: task.prioColor,
+                      backgroundColor: `${task.prioColor}1a`,
+                      borderColor: `${task.prioColor}40`,
+                    }}
+                  >
+                    {task.priority}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>
@@ -674,26 +638,33 @@ export default function DashboardView() {
           </div>
 
           <div className="db-activity-list">
-            {recentActivity.map((act, i) => {
-              const Icon = act.icon;
-              return (
-                <div key={i} className="db-activity-item">
-                  <div
-                    className="activity-icon-wrap"
-                    style={{
-                      background: `${act.iconBg}20`,
-                      borderColor: `${act.iconBg}40`,
-                    }}
-                  >
-                    <Icon size={12} style={{ color: act.iconBg }} />
+            {recentActivity.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "24px 0", color: "#475569", fontSize: "0.78rem" }}>
+                <Zap size={28} style={{ marginBottom: 8, opacity: 0.3, display: "block", margin: "0 auto 8px" }} />
+                No activity yet. Complete a study session, CTF, or goal to see your history here.
+              </div>
+            ) : (
+              recentActivity.map((act, i) => {
+                const Icon = act.icon;
+                return (
+                  <div key={i} className="db-activity-item">
+                    <div
+                      className="activity-icon-wrap"
+                      style={{
+                        background: `${act.iconBg}20`,
+                        borderColor: `${act.iconBg}40`,
+                      }}
+                    >
+                      <Icon size={12} style={{ color: act.iconBg }} />
+                    </div>
+                    <div className="activity-details">
+                      <span className="activity-title">{act.title}</span>
+                      <span className="activity-meta">{act.meta}</span>
+                    </div>
                   </div>
-                  <div className="activity-details">
-                    <span className="activity-title">{act.title}</span>
-                    <span className="activity-meta">{act.meta}</span>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         </div>
 
