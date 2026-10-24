@@ -7,10 +7,11 @@ import {
   checkBackendHealth,
   sendChatMessage,
   buildClientContext,
+  resetConversation,
 } from "../utils/apiService";
 import MarkdownRenderer from "./MarkdownRenderer";
 import { AegisDeltaLogo } from "./Navigation";
-import { X, Send, Bot, Wifi, WifiOff } from "lucide-react";
+import { X, Send, Bot, RotateCcw, ArrowRight } from "lucide-react";
 
 const CHAT_STORAGE_KEY = "AEGIS_COPILOT_CHAT_HISTORY_V1";
 
@@ -25,10 +26,26 @@ export default function AIChatBot() {
   const appState = useApp();
   const { isCopilotOpen, setIsCopilotOpen } = appState;
 
+  // Initialize and sanitize messages from localStorage
   const [messages, setMessages] = useState(() => {
     try {
       const saved = localStorage.getItem(CHAT_STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return parsed
+            .map((m) => ({
+              id: m.id || `m-${Date.now()}-${Math.random()}`,
+              role: m.role || (m.sender === "user" ? "user" : "assistant"),
+              content: m.content || m.text || "",
+              timestamp: m.timestamp || "",
+              actions: m.actions || [],
+              offlineFallback: m.offlineFallback || m._offline || false,
+            }))
+            // Filter out any broken/empty messages
+            .filter((m) => typeof m.content === "string" && m.content.trim().length > 0);
+        }
+      }
     } catch (e) {
       console.warn("Could not read chat history from localStorage", e);
     }
@@ -60,7 +77,7 @@ export default function AIChatBot() {
     return () => clearInterval(interval);
   }, [pollBackendHealth]);
 
-  // Save messages to localStorage
+  // Persist messages to localStorage
   useEffect(() => {
     try {
       localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages));
@@ -107,6 +124,12 @@ export default function AIChatBot() {
     }
   };
 
+  const handleClearHistory = () => {
+    setMessages([]);
+    localStorage.removeItem(CHAT_STORAGE_KEY);
+    resetConversation();
+  };
+
   const handleSendMessage = async (textToSend) => {
     const prompt = (textToSend || inputMessage).trim();
     if (!prompt || isTyping) return;
@@ -128,15 +151,20 @@ export default function AIChatBot() {
 
     try {
       const clientCtx = buildClientContext(appState);
-      const conversationHistory = [...messages, userMsg].slice(-10);
-
-      const response = await sendChatMessage(prompt, conversationHistory, clientCtx);
+      const response = await sendChatMessage(prompt, clientCtx);
 
       const botTimestamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const replyText = response?.text || response?.reply || "";
+
+      if (!replyText.trim()) {
+        throw new Error("Empty response received from backend");
+      }
+
       const assistantMsg = {
         id: `a-${Date.now()}`,
         role: "assistant",
-        content: response.reply,
+        content: replyText,
+        actions: response.actions || [],
         timestamp: botTimestamp,
         offlineFallback: response.source === "mock" || response.source === "offline",
       };
@@ -149,7 +177,8 @@ export default function AIChatBot() {
       const fallbackMsg = {
         id: `a-${Date.now()}`,
         role: "assistant",
-        content: localResult.text,
+        content: localResult.text || "Hello! I am Aegis Coach, ready to assist with your study and cybersecurity goals.",
+        actions: localResult.actions || [],
         timestamp: botTimestamp,
         offlineFallback: true,
       };
@@ -187,13 +216,24 @@ export default function AIChatBot() {
               title={backendStatus.healthy ? "Backend AI Online" : "Local Engine Fallback"}
             />
           </div>
-          <button
-            className="chat-close-btn"
-            onClick={() => setIsCopilotOpen(false)}
-            aria-label="Close chat"
-          >
-            <X size={16} />
-          </button>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            <button
+              className="chat-close-btn"
+              onClick={handleClearHistory}
+              title="Reset conversation"
+              style={{ color: "#64748b" }}
+            >
+              <RotateCcw size={14} />
+            </button>
+            <button
+              className="chat-close-btn"
+              onClick={() => setIsCopilotOpen(false)}
+              aria-label="Close chat"
+            >
+              <X size={16} />
+            </button>
+          </div>
         </div>
 
         {/* Message Area */}
@@ -225,8 +265,12 @@ export default function AIChatBot() {
             </div>
           ) : (
             messages.map((msg) => {
-              const isUser = msg.role === "user";
+              const isUser = msg.role === "user" || msg.sender === "user";
+              const text = msg.content || msg.text || "";
               const isHovered = hoveredMsgId === msg.id;
+
+              // Don't render empty ghost messages
+              if (!text.trim()) return null;
 
               return (
                 <div
@@ -244,9 +288,46 @@ export default function AIChatBot() {
                   <div className="chat-bubble-wrap">
                     <div className={`chat-bubble ${isUser ? "user" : "assistant"}`}>
                       {isUser ? (
-                        <span>{msg.content}</span>
+                        <span>{text}</span>
                       ) : (
-                        <MarkdownRenderer content={msg.content} />
+                        <div>
+                          <MarkdownRenderer content={text} />
+                          {/* Action suggestion chips */}
+                          {msg.actions && msg.actions.length > 0 && (
+                            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "10px" }}>
+                              {msg.actions.map((act, idx) => (
+                                <button
+                                  key={idx}
+                                  onClick={() => handleSendMessage(act.query || act.label)}
+                                  style={{
+                                    background: "rgba(56, 189, 248, 0.12)",
+                                    border: "1px solid rgba(56, 189, 248, 0.3)",
+                                    color: "#38bdf8",
+                                    borderRadius: "14px",
+                                    padding: "3px 10px",
+                                    fontSize: "0.72rem",
+                                    cursor: "pointer",
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "4px",
+                                    transition: "all 0.15s ease",
+                                  }}
+                                  onMouseEnter={(e) => {
+                                    e.currentTarget.style.background = "rgba(56, 189, 248, 0.25)";
+                                    e.currentTarget.style.color = "#ffffff";
+                                  }}
+                                  onMouseLeave={(e) => {
+                                    e.currentTarget.style.background = "rgba(56, 189, 248, 0.12)";
+                                    e.currentTarget.style.color = "#38bdf8";
+                                  }}
+                                >
+                                  <span>{act.label}</span>
+                                  <ArrowRight size={10} />
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       )}
                     </div>
 
