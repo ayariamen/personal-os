@@ -2,16 +2,16 @@
 // Stored elsewhere: Past conversations are preserved in an Archive Drawer (AEGIS_COPILOT_ARCHIVES_V1)
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { useApp } from "../context/AppContext";
-import { queryCopilot } from "../utils/copilotEngine";
+import { useApp } from "../../src/context/AppContext";
+import { queryCopilot } from "./copilotEngine";
 import {
   checkBackendHealth,
   sendChatMessage,
   buildClientContext,
   resetConversation,
-} from "../utils/apiService";
+} from "./apiService";
 import MarkdownRenderer from "./MarkdownRenderer";
-import { AegisDeltaLogo } from "./Navigation";
+import { AegisDeltaLogo } from "../../src/components/Navigation";
 import {
   X,
   Send,

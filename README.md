@@ -97,3 +97,7 @@ personal-os/
 ## 📜 License
 
 Private and personal use.
+
+## Aegis Coach
+
+The chatbot source is grouped under [chatbot/](chatbot/README.md). See the [live-edit guide](CHATBOT_GUIDE.md) for code locations. The existing Windows launcher and local database locations are unchanged.

@@ -6,14 +6,14 @@ Open this file from the Personal OS project root. Use the links to jump to the r
 
 | If you want to… | Open… | Change… |
 | --- | --- | --- |
-| Hide the Send button | [AIChatBot.jsx](src/components/AIChatBot.jsx#L735) | Remove the Send button’s JSX only. Keep the textarea’s `onKeyDown` and `handleSendMessage`; Enter still sends. The dashboard has a separate Send query button in [DashboardView.jsx](src/modules/Dashboard/DashboardView.jsx). |
-| Make Enter insert a newline and Ctrl+Enter send | [AIChatBot.jsx](src/components/AIChatBot.jsx#L394) | Change `handleKeyDown`; update the textarea placeholder too. The global shortcut lives in [App.jsx](src/App.jsx#L23). |
-| Change “Plan my study week” | [AIChatBot.jsx](src/components/AIChatBot.jsx#L33) | Edit `SUGGESTION_CHIPS`. These are the initial suggestions. Suggestions returned after a reply come from the selected provider. |
-| Return exactly “bonjour” for a greeting | [chat.py](backend/app/routers/chat.py#L73) | Before the provider call, set a rule result for the exact greeting. Keep the shared code that saves and returns the result. See below. |
-| Change the coach’s tone or language for model replies | [providers/base.py](backend/app/providers/base.py#L6) | Edit `SYSTEM_COACH_PROMPT`. Start a fresh chat and repeat a test question while Ollama is running; the system prompt does not control the mock provider. |
-| Limit messages to 200 characters | [schemas.py](backend/app/models/schemas.py#L53) and [AIChatBot.jsx](src/components/AIChatBot.jsx#L735) | Change `ChatRequest.message` to `max_length=200`; add `maxLength={200}` on the textarea for immediate feedback. Test typing and sending 200 characters; the API should reject 201. |
-| Select another installed Ollama model | [config.py](backend/app/config.py#L38) | Set `OLLAMA_MODEL` in your local backend environment, then restart FastAPI. Don’t commit your local environment file. |
-| Change how far back the model remembers | [chat.py](backend/app/routers/chat.py#L62) | Change the slice `history[-6:]`. It counts six individual messages, not six user-and-assistant pairs. SQLite keeps more than what is sent to the model. |
+| Hide the Send button | [AIChatBot.jsx](chatbot/frontend/AIChatBot.jsx#L735) | Remove the Send button’s JSX only. Keep the textarea’s `onKeyDown` and `handleSendMessage`; Enter still sends. The dashboard has a separate Send query button in [DashboardView.jsx](src/modules/Dashboard/DashboardView.jsx). |
+| Make Enter insert a newline and Ctrl+Enter send | [AIChatBot.jsx](chatbot/frontend/AIChatBot.jsx#L394) | Change `handleKeyDown`; update the textarea placeholder too. The global shortcut lives in [App.jsx](src/App.jsx#L23). |
+| Change “Plan my study week” | [AIChatBot.jsx](chatbot/frontend/AIChatBot.jsx#L33) | Edit `SUGGESTION_CHIPS`. These are the initial suggestions. Suggestions returned after a reply come from the selected provider. |
+| Return exactly “bonjour” for a greeting | [chat.py](chatbot/backend/app/routers/chat.py#L73) | Before the provider call, set a rule result for the exact greeting. Keep the shared code that saves and returns the result. See below. |
+| Change the coach’s tone or language for model replies | [providers/base.py](chatbot/backend/app/providers/base.py#L6) | Edit `SYSTEM_COACH_PROMPT`. Start a fresh chat and repeat a test question while Ollama is running; the system prompt does not control the mock provider. |
+| Limit messages to 200 characters | [schemas.py](chatbot/backend/app/models/schemas.py#L53) and [AIChatBot.jsx](chatbot/frontend/AIChatBot.jsx#L735) | Change `ChatRequest.message` to `max_length=200`; add `maxLength={200}` on the textarea for immediate feedback. Test typing and sending 200 characters; the API should reject 201. |
+| Select another installed Ollama model | [config.py](chatbot/backend/app/config.py#L38) | Set `OLLAMA_MODEL` in your local backend environment, then restart FastAPI. Don’t commit your local environment file. |
+| Change how far back the model remembers | [chat.py](chatbot/backend/app/routers/chat.py#L62) | Change the slice `history[-6:]`. It counts six individual messages, not six user-and-assistant pairs. SQLite keeps more than what is sent to the model. |
 
 ### Exact greeting rule
 
@@ -54,7 +54,7 @@ const handleKeyDown = (e) => {
 
 ### React: input, UI, and browser archives
 
-[AIChatBot.jsx](src/components/AIChatBot.jsx)
+[AIChatBot.jsx](chatbot/frontend/AIChatBot.jsx)
 - `getStoredArchives`, `persistArchives`, `formatSession`, `saveSessionToArchive`: read, write, format, and update the browser archive.
 - `pollBackendHealth`: refresh the backend status indicator. It does not prove Ollama can generate a reply.
 - `scrollToBottom`, `handleTextareaChange`: scroll the transcript and resize the textarea.
@@ -62,18 +62,18 @@ const handleKeyDown = (e) => {
 - `handleOpenArchivedSession`: reload a saved transcript into the UI. In the current code it does not reconnect that archive to the backend conversation ID.
 - `handleDeleteSession`, `handleClearAllArchives`, `handleExportArchives`: manage local browser archives. These do not delete SQLite history.
 - `handleSendMessage`, `handleKeyDown`: submit a message and decide which key sends it.
-- [MarkdownRenderer.jsx](src/components/MarkdownRenderer.jsx): formats the reply for display.
+- [MarkdownRenderer.jsx](chatbot/frontend/MarkdownRenderer.jsx): formats the reply for display.
 - [App.jsx](src/App.jsx#L23): `GlobalKeyListeners` handles the app-wide shortcut.
 
 ### React: API and offline fallback
 
-[apiService.js](src/utils/apiService.js)
+[apiService.js](chatbot/frontend/apiService.js)
 - `sendChatMessage`: send the request, read the reply, and save the active conversation ID. This is the client imported by the chatbot modal.
 - `buildClientContext`: turn selected fields from AppContext into the API payload.
 - `checkBackendHealth`, `invalidateHealthCache`: probe FastAPI and manage the cached status.
 - `resetConversation`, `getConversationId`: clear or read the current API conversation ID.
 
-[copilotEngine.js](src/utils/copilotEngine.js#L557)
+[copilotEngine.js](chatbot/frontend/copilotEngine.js#L557)
 - `queryCopilot`: browser-side offline dispatcher. `normalizeQuery`, `hasWord`, and `buildCopilotContext` prepare input and app data.
 - `handleAcademicIntelligence`, `handleScheduleAndPriorities`, `handleCyberProgression`, `handleGoalsAndProductivity`, `handleGPASimulation`, and `handleGeneralHelp` provide topic-specific rule-based replies.
 - `dispatchToExternalLLM` is a separate path in this utility, not the modal’s normal FastAPI route.
@@ -81,13 +81,13 @@ const handleKeyDown = (e) => {
 
 ### FastAPI: chat, model, and storage
 
-- [chat.py](backend/app/routers/chat.py): `chat_endpoint` coordinates the main flow. `get_conversations`, `get_messages`, and `delete_conversation` serve backend history.
-- [schemas.py](backend/app/models/schemas.py): `ChatRequest`, `ChatResponse`, `ChatMessage`, and `ActionChip` define the request and reply shapes.
-- [context_builder.py](backend/app/context/context_builder.py): `build_context` selects app context; `sanitize_untrusted_text` cleans bounded note text where used.
-- [providers/__init__.py](backend/app/providers/__init__.py): `get_llm_provider` selects the provider. [ollama_provider.py](backend/app/providers/ollama_provider.py) contains `generate_response`, `_detect_tool_calls`, and `_generate_follow_up_actions`. [mock_provider.py](backend/app/providers/mock_provider.py) contains the server-side rule-based alternative.
-- [database.py](backend/app/database.py): `init_db` prepares SQLite; `get_or_create_conversation`, `save_message`, `list_conversations`, and `get_conversation_messages` manage conversation persistence.
-- [tools/registry.py](backend/app/tools/registry.py) and [proposals.py](backend/app/routers/proposals.py): `AegisToolEngine.execute_tool` processes recognized app actions; `list_proposals` and `review_proposal` handle proposal state. Generating a proposal is not the same as applying it.
-- [health.py](backend/app/routers/health.py): `health_check` reports API status and configured provider. For actual inference, inspect the chat response’s `provider_info.provider` instead.
+- [chat.py](chatbot/backend/app/routers/chat.py): `chat_endpoint` coordinates the main flow. `get_conversations`, `get_messages`, and `delete_conversation` serve backend history.
+- [schemas.py](chatbot/backend/app/models/schemas.py): `ChatRequest`, `ChatResponse`, `ChatMessage`, and `ActionChip` define the request and reply shapes.
+- [context_builder.py](chatbot/backend/app/context/context_builder.py): `build_context` selects app context; `sanitize_untrusted_text` cleans bounded note text where used.
+- [providers/__init__.py](chatbot/backend/app/providers/__init__.py): `get_llm_provider` selects the provider. [ollama_provider.py](chatbot/backend/app/providers/ollama_provider.py) contains `generate_response`, `_detect_tool_calls`, and `_generate_follow_up_actions`. [mock_provider.py](chatbot/backend/app/providers/mock_provider.py) contains the server-side rule-based alternative.
+- [database.py](chatbot/backend/app/database.py): `init_db` prepares SQLite; `get_or_create_conversation`, `save_message`, `list_conversations`, and `get_conversation_messages` manage conversation persistence.
+- [tools/registry.py](chatbot/backend/app/tools/registry.py) and [proposals.py](chatbot/backend/app/routers/proposals.py): `AegisToolEngine.execute_tool` processes recognized app actions; `list_proposals` and `review_proposal` handle proposal state. Generating a proposal is not the same as applying it.
+- [health.py](chatbot/backend/app/routers/health.py): `health_check` reports API status and configured provider. For actual inference, inspect the chat response’s `provider_info.provider` instead.
 
 ## Quick demo checks
 

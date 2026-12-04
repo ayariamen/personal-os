@@ -6,8 +6,8 @@ from pathlib import Path
 from typing import List
 from pydantic import BaseModel, Field
 
-# Base directory for backend
-BACKEND_DIR = Path(__file__).resolve().parent.parent
+# Retain the original local environment and database paths after moving the source.
+BACKEND_DIR = Path(__file__).resolve().parents[3] / "backend"
 
 def _load_env_file(filepath: Path) -> None:
     """Simple parser to load .env into os.environ if not already present."""

@@ -7,7 +7,7 @@ import AudioPlayer from "./components/AudioPlayer";
 import StudySessionModal from "./components/StudySessionModal";
 import GlobalSearchModal from "./components/GlobalSearchModal";
 import Toast from "./components/Toast";
-import AIChatBot from "./components/AIChatBot";
+import AIChatBot from "../chatbot/frontend/AIChatBot";
 
 import DashboardView from "./modules/Dashboard/DashboardView";
 import AcademicEngineView from "./modules/University/AcademicEngineView";
